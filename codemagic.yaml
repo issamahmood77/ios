@@ -1,0 +1,22 @@
+# Codemagic (codemagic.io): builds the unsigned IPA on a Mac mini M2, a second route when GitHub's Macs are busy.
+workflows:
+  ios-ipa:
+    name: Stremio Origin IPA
+    instance_type: mac_mini_m2
+    max_build_duration: 120
+    environment:
+      xcode: latest
+    triggering:
+      events:
+        - push
+      branch_patterns:
+        - pattern: main
+    cache:
+      cache_paths:
+        - $HOME/origin-build/ios/deps
+        - $HOME/origin-build/ios/vlckit
+    scripts:
+      - name: Build the IPA
+        script: bash tools/ci/build-ipa.sh
+    artifacts:
+      - dist/*.ipa
