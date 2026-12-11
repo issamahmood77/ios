@@ -126,9 +126,11 @@ void pplat_glasschips(int on, int n, const char **labels, const float *xs, const
    button, found again by its sign and place each frame; one not asked for a moment hides itself */
 typedef struct { UIVisualEffectView *v; UIImageView *ic; char icon[24]; CFTimeInterval used; int lit; } GC;
 static GC gc[14]; static UIView *gcRoot; static CADisplayLink *gcLink;
+typedef struct { UIVisualEffectView *v; UIImageView *i1, *i2; UILabel *lb; char key[96]; CFTimeInterval used; int lit; } GP;
+static GP gp[10];
 @interface SBGlassCircTick : NSObject @end
 @implementation SBGlassCircTick
-- (void)tick:(CADisplayLink *)l { (void)l; CFTimeInterval now = CACurrentMediaTime(); for (int i = 0; i < 14; i++) if (gc[i].v && !gc[i].v.hidden && now - gc[i].used > 0.06) gc[i].v.hidden = YES; }
+- (void)tick:(CADisplayLink *)l { (void)l; CFTimeInterval now = CACurrentMediaTime(); for (int i = 0; i < 14; i++) if (gc[i].v && !gc[i].v.hidden && now - gc[i].used > 0.06) gc[i].v.hidden = YES; for (int i = 0; i < 10; i++) if (gp[i].v && !gp[i].v.hidden && now - gp[i].used > 0.06) gp[i].v.hidden = YES; }
 @end
 static SBGlassCircTick *gcTick;
 static NSString *sf_for(const char *n) {
@@ -156,6 +158,44 @@ int pplat_glasscircle(float cx, float cy, float r, const char *icon, int lit, fl
 #endif
   [CATransaction begin]; [CATransaction setDisableActions:YES];
   CGFloat k = 1 - 0.08 * press; g->v.bounds = CGRectMake(0, 0, 2 * R, 2 * R); g->v.center = CGPointMake(X, Y); g->v.transform = CGAffineTransformMakeScale(k, k); g->v.layer.cornerRadius = R; g->ic.frame = g->v.contentView.bounds;
+  g->v.alpha = alpha < 0 ? 0 : alpha > 1 ? 1 : alpha; g->v.hidden = alpha < 0.01; g->used = now;
+  [CATransaction commit];
+  return 1;
+}
+
+/* The player's pills (Episodes, Next episode, Audio & subtitles, Sources, Speed, the picture's size) in Apple's glass */
+static NSString *sf_pill(const char *n) {
+  static const char *A[][2] = { { "p_next", "forward.end.fill" }, { "p_eps", "list.bullet.rectangle.portrait" }, { "p_src", "square.stack.3d.up.fill" }, { "p_cc", "captions.bubble.fill" },
+    { "p_spk", "speaker.wave.2.fill" }, { "p_asp", "aspectratio" }, { "fit", "aspectratio" }, { "p_ff", "gauge.with.dots.needle.67percent" }, { "p_rw", "gobackward" } };
+  for (unsigned i = 0; i < sizeof A / sizeof A[0]; i++) if (!strcmp(n, A[i][0])) return [NSString stringWithUTF8String:A[i][1]];
+  return nil; }
+int pplat_glasspill(float x, float y, float w, float h, const char *icon, const char *label, int lit, float alpha, float press) {
+  if (!glass_ok()) return 0;
+  char a[32] = "", b[32] = ""; if (icon) { const char *sl = strchr(icon, '/'); snprintf(a, sizeof a, "%.*s", (int)(sl ? sl - icon : (long)strlen(icon)), icon); if (sl) snprintf(b, sizeof b, "%s", sl + 1); }
+  NSString *s1 = a[0] ? sf_pill(a) : nil, *s2 = b[0] ? sf_pill(b) : nil; if ((a[0] && !s1) || (b[0] && !s2)) return 0; /* (a sign it has no system twin: the app draws the pill) */
+  UIWindow *wn = ios_window(); if (!wn) return 0;
+  if (!gcRoot) { pplat_glasscircle(-999, -999, 1, "ph_x", 0, 0, 0); if (!gcRoot) return 0; }
+  CGSize s = wn.bounds.size; CGFloat kx = s.width / (sb_layout_w > 1 ? sb_layout_w : 1), ky = s.height / (sb_layout_h > 1 ? sb_layout_h : 1);
+  CGFloat X = x * kx, Y = y * ky, W = w * kx, H = h * ky; CFTimeInterval now = CACurrentMediaTime();
+  char key[96]; snprintf(key, sizeof key, "%s|%s", icon ? icon : "", label ? label : "");
+  int pick = -1; for (int i = 0; i < 10; i++) if (gp[i].v && !strcmp(gp[i].key, key) && now - gp[i].used > 0.004) { pick = i; break; }
+  if (pick < 0) for (int i = 0; i < 10; i++) if (!gp[i].v || gp[i].v.hidden || now - gp[i].used > 0.06) { pick = i; break; }
+  if (pick < 0) return 0;
+  GP *g = &gp[pick];
+  if (!g->v) { g->v = glass_view(); g->i1 = [UIImageView new]; g->i2 = [UIImageView new]; g->lb = [UILabel new]; for (UIView *q in @[ g->i1, g->i2, g->lb ]) [g->v.contentView addSubview:q]; g->i1.contentMode = g->i2.contentMode = UIViewContentModeCenter; [gcRoot addSubview:g->v]; }
+  if (strcmp(g->key, key)) { snprintf(g->key, sizeof g->key, "%s", key); CGFloat pt = fmax(14, H * 0.3);
+    g->i1.image = s1 ? [sym(s1, pt) imageWithRenderingMode:UIImageRenderingModeAlwaysTemplate] : nil; g->i2.image = s2 ? [sym(s2, pt) imageWithRenderingMode:UIImageRenderingModeAlwaysTemplate] : nil;
+    g->lb.text = label ? [NSString stringWithUTF8String:label] : nil; g->lb.font = [UIFont systemFontOfSize:fmax(13, H * 0.33) weight:UIFontWeightSemibold]; }
+#ifdef SB_HAVE_GLASS
+  if (lit != g->lit) { g->lit = lit; if (@available(iOS 26.0, *)) { UIGlassEffect *e = [UIGlassEffect effectWithStyle:UIGlassEffectStyleRegular]; e.interactive = YES; if (lit) e.tintColor = [UIColor systemBlueColor]; g->v.effect = e; } }
+#endif
+  [CATransaction begin]; [CATransaction setDisableActions:YES];
+  CGFloat k = 1 - 0.05 * press; g->v.bounds = CGRectMake(0, 0, W, H); g->v.center = CGPointMake(X + W / 2, Y + H / 2); g->v.transform = CGAffineTransformMakeScale(k, k); g->v.layer.cornerRadius = H / 2;
+  CGFloat iw = H * 0.5, cx = 14 * kx; UIColor *c = UIColor.whiteColor; g->i1.tintColor = g->i2.tintColor = c; g->lb.textColor = c;
+  if (!label) { CGFloat tot = (s1 ? iw : 0) + (s2 ? iw + 6 : 0); cx = (W - tot) / 2; }
+  if (s1) { g->i1.hidden = NO; g->i1.frame = CGRectMake(cx, 0, iw, H); cx += iw + 6; } else g->i1.hidden = YES;
+  if (s2) { g->i2.hidden = NO; g->i2.frame = CGRectMake(cx, 0, iw, H); cx += iw + 6; } else g->i2.hidden = YES;
+  if (label) { g->lb.hidden = NO; g->lb.frame = CGRectMake(cx, 0, W - cx - 12 * kx, H); } else g->lb.hidden = YES;
   g->v.alpha = alpha < 0 ? 0 : alpha > 1 ? 1 : alpha; g->v.hidden = alpha < 0.01; g->used = now;
   [CATransaction commit];
   return 1;
