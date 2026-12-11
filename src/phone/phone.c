@@ -647,6 +647,9 @@ static void cx_draw(CxRow *C, int slot, float xoff, float k, int live) {
   float scrollOff = beside || tot >= SB_W - 36 ? S->pos : 0; /* (the row's own scroll: the chosen one's spring lives in the row's content, so it rides a swipe exactly) */
   float x = (beside ? PAD - S->pos : tot < SB_W - 36 ? (SB_W - tot + 10) / 2 : 18 - S->pos) + xoff; gfx_opacity_push(k); int clip = beside && over > 0; if (clip) gfx_clip_push(PAD - 14 + xoff, ry - 40, vw + 14, h + 80); /* (more than fit beside the bar: they scroll in their own strip) */
   float cxs[8], cws[8]; int sel = -1; for (int i = 0; i < C->n; i++) { cws[i] = (text_width(C->l[i], fpx, 700, 0) + 56 * cs) * C->ap[i]; cxs[i] = x; x += cws[i] + 10 * C->ap[i]; if (C->on[i]) sel = i; }
+  extern void pplat_glasschips(int on, int n, const char **labels, const float *xs, const float *ws, float y, float h, float selx, float selw, float alpha) __attribute__((weak));
+  extern int ph_search_on(void); int natCx = pplat_glasschips && C->top && !beside && !ph_tablet() && slot == 0 && live && !ph_sheet_shown() && !app_overlay && !ph_search_on(); float natSX = -1, natSW = 0; /* (iOS 26: the row in Apple's own glass, src/phone/ios/glassbar_ios.m) */
+  if (natCx) gfx_opacity_push(0); /* (drawn invisibly: its taps stay) */
   if (C->top && C->n > 0) { float gx0 = cxs[0] - 7, gx1 = cxs[C->n - 1] + cws[C->n - 1] + 7; lglass_p(gx0, ry - 7, gx1 - gx0, h + 14, (h + 14) / 2, RGBA(30, 30, 32, 92), 0); } /* (at the top: one glass bar holds them all, as iOS's segmented control) */
   static Elx CE[3][8]; for (int i = 0; i < C->n && !C->top; i++) { float pk = live ? press_k(cxs[i], ry, cws[i], h) : 0; elastic(&CE[slot][i], cxs[i], ry, cws[i], h, pk > 0.5f); el_push(&CE[slot][i], cxs[i] + cws[i] / 2, ry + h / 2); float a = C->ap[i]; if (a < 0.999f) { if (a < 0.01f) { el_pop(); continue; } float fw = cws[i] / a; gfx_opacity_push(a); gfx_scale_push(a, a, cxs[i] + cws[i] / 2, ry + h / 2); lglass_p(cxs[i] + cws[i] / 2 - fw / 2, ry, fw, h, h / 2, RGBA(30, 30, 32, 92), pk); gfx_scale_pop(); gfx_opacity_pop(); } else lglass_p(cxs[i], ry, cws[i], h, h / 2, RGBA(30, 30, 32, 92), pk); el_pop(); } /* (coming or going: the whole chip grows or shrinks in its place) */
   /* the chosen one: on a spring, in the row's own frame (so a row moving across carries it exactly) */
@@ -655,7 +658,7 @@ static void cx_draw(CxRow *C, int slot, float xoff, float k, int live) {
     float dt = phDt > 0.05f ? 0.05f : phDt; const float kk = 340, c = 2 * sqrtf(340) * 0.8f; for (int q = 0; q < 4; q++) { float h2 = dt / 4, acc = -kk * (sx0[slot] - tx) - c * sv[slot]; sv[slot] += acc * h2; sx0[slot] += sv[slot] * h2; }
     sw0[slot] += (tw - sw0[slot]) * clampf(phDt * 14, 0, 1);
     float st = tanhf(fabsf(sv[slot]) / 900), w0 = sw0[slot] * (1 + 0.28f * st), h0 = h * (1 - 0.12f * st) * C->ap[sel], x0 = sx0[slot] - scrollOff + xoff + sw0[slot] / 2 - w0 / 2, y0 = ry + h / 2 - h0 / 2;
-    gfx_rrect(x0, y0, w0, h0, h0 / 2, WHITE_A(242)); }
+    gfx_rrect(x0, y0, w0, h0, h0 / 2, WHITE_A(242)); natSX = x0; natSW = w0; }
   else seenS[slot] = 0;
   for (int i = 0; i < C->n; i++) { float mid = cxs[i] + cws[i] / 2; int under = sel >= 0 && mid > sx0[slot] - scrollOff + xoff && mid < sx0[slot] - scrollOff + xoff + sw0[slot]; /* (the chosen light where it is drawn: the row's scroll taken off) */
     float a = C->ap[i]; if (a < 0.01f) continue; if (a < 0.999f) { gfx_opacity_push(a); gfx_scale_push(a, a, mid, ry + h / 2); }
@@ -663,6 +666,8 @@ static void cx_draw(CxRow *C, int slot, float xoff, float k, int live) {
     text_draw(C->l[i], mid, ry + h / 2 - text_line_height(fpx) / 2.0f, fpx, 700, under ? RGB(12, 12, 14) : WHITE_A(240), 0, 0, ALIGN_CENTER);
     if (a < 0.999f) { gfx_scale_pop(); gfx_opacity_pop(); }
     if (live && k > 0.5f && (!clip || (cxs[i] + cws[i] > PAD && cxs[i] < PAD + vw))) hit_act(cxs[i], ry, cws[i], h, C->act, i, 0); }
+  if (natCx) gfx_opacity_pop();
+  if (pplat_glasschips && C->top && slot == 0) { const char *lb[8]; int nn = C->n < 8 ? C->n : 8; for (int i = 0; i < nn; i++) lb[i] = C->l[i]; pplat_glasschips(natCx, nn, lb, cxs, cws, ry, h, natSX, natSW, k); }
   if (clip) gfx_clip_pop(); gfx_opacity_pop(); }
 
 /* where the bar's places are: a phone, six equal places along it; a tablet, the profile (the sidebar's button left of it)

@@ -83,3 +83,41 @@ void pplat_glassbar(int on, float cy, float r, const float *sl, float px, float 
   [CATransaction commit];
   if (tab != gTab) { gTab = tab; }
 }
+
+/* Home's Series / Movies / Categories at the top: one capsule of Apple's glass holding them, the chosen one lit white
+   (as iOS's segmented control), where the app's row lays them out each frame (phone.c, cx_draw); its taps stay the app's */
+static UIView *cRoot; static UIVisualEffectView *cGlass; static UIView *cSel; static UILabel *cLab[8]; static int cOn; static CFTimeInterval cSeen; static CADisplayLink *cLink;
+@interface SBGlassChipsTick : NSObject @end
+@implementation SBGlassChipsTick
+- (void)tick:(CADisplayLink *)l { (void)l; if (cRoot && !cRoot.hidden && CACurrentMediaTime() - cSeen > 0.12) { cOn = 0; [UIView animateWithDuration:0.18 animations:^{ cRoot.alpha = 0; } completion:^(BOOL f) { if (f && !cOn) cRoot.hidden = YES; }]; } }
+@end
+static SBGlassChipsTick *cTick;
+
+void pplat_glasschips(int on, int n, const char **labels, const float *xs, const float *ws, float y, float h, float selx, float selw, float alpha) {
+  if (on && !glass_ok()) on = 0;
+  UIWindow *w = ios_window(); if (!w) return;
+  if (!cRoot) { if (!on) return;
+    cRoot = [[UIView alloc] initWithFrame:w.bounds]; cRoot.userInteractionEnabled = NO; cRoot.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight; cRoot.hidden = YES; cRoot.alpha = 0;
+    cGlass = glass_view(); [cRoot addSubview:cGlass];
+    cSel = [UIView new]; cSel.backgroundColor = [UIColor colorWithWhite:1 alpha:0.95]; cSel.layer.cornerCurve = kCACornerCurveContinuous; [cGlass.contentView addSubview:cSel];
+    for (int i = 0; i < 8; i++) { cLab[i] = [UILabel new]; cLab[i].textAlignment = NSTextAlignmentCenter; [cGlass.contentView addSubview:cLab[i]]; }
+    [w addSubview:cRoot]; cTick = [SBGlassChipsTick new]; cLink = [CADisplayLink displayLinkWithTarget:cTick selector:@selector(tick:)]; [cLink addToRunLoop:NSRunLoop.mainRunLoop forMode:NSRunLoopCommonModes]; }
+  if (cRoot.superview != w) [w addSubview:cRoot]; else [w bringSubviewToFront:cRoot];
+  if (gRoot && gRoot.superview == w) [w bringSubviewToFront:gRoot];
+  if (!on || n <= 0) { if (cOn) { cOn = 0; [UIView animateWithDuration:0.18 animations:^{ cRoot.alpha = 0; } completion:^(BOOL f) { if (f && !cOn) cRoot.hidden = YES; }]; } return; }
+  cSeen = CACurrentMediaTime(); if (!cOn) { cOn = 1; cRoot.hidden = NO; }
+  CGSize s = w.bounds.size; CGFloat kx = s.width / (sb_layout_w > 1 ? sb_layout_w : 1), ky = s.height / (sb_layout_h > 1 ? sb_layout_h : 1);
+  [CATransaction begin]; [CATransaction setDisableActions:YES];
+  cRoot.alpha = alpha < 0 ? 0 : alpha > 1 ? 1 : alpha;
+  CGFloat pad = 6, x0 = xs[0] * kx - pad, x1 = (xs[n - 1] + ws[n - 1]) * kx + pad, H = h * ky + 2 * pad, Y = y * ky - pad;
+  cGlass.frame = CGRectMake(x0, Y, x1 - x0, H); cGlass.layer.cornerRadius = H / 2;
+  CGFloat fs = fmin(17, fmax(13, h * ky * 0.42));
+  for (int i = 0; i < 8; i++) {
+    if (i >= n) { cLab[i].hidden = YES; continue; }
+    cLab[i].hidden = NO; NSString *t = [NSString stringWithUTF8String:labels[i] ? labels[i] : ""]; if (![cLab[i].text isEqualToString:t]) cLab[i].text = t;
+    cLab[i].frame = CGRectMake(xs[i] * kx - x0, pad, ws[i] * kx, h * ky);
+    CGFloat mid = (xs[i] + ws[i] / 2), on2 = selx >= 0 && mid > selx && mid < selx + selw;
+    cLab[i].font = [UIFont systemFontOfSize:fs weight:UIFontWeightSemibold]; cLab[i].textColor = on2 ? UIColor.blackColor : UIColor.whiteColor; }
+  if (selx >= 0 && selw > 0) { cSel.hidden = NO; cSel.frame = CGRectMake(selx * kx - x0, pad, selw * kx, h * ky); cSel.layer.cornerRadius = h * ky / 2; } else cSel.hidden = YES;
+  [CATransaction commit];
+}
