@@ -732,8 +732,11 @@ void ph_bar_trail(const char *icon, HitFn act, float k) { if (phGhost) return; T
 static int barLate; /* a tablet searching: the bar drawn over the search layer, by it (it stays the way to the other places) */
 void phone_bar_draw_late(void) { barLate = 1; phone_bar_draw(); barLate = 0; }
 void phone_bar_draw(void) { extern int ph_search_shown(void); if (ph_tablet() && !barLate && ph_search_shown()) return; extern float ph_live_full(void); float lf = SCR == SCR_LIVE ? ph_live_full() : 0; if (lf > 0.98f) return; if (lf > 0.002f) gfx_opacity_push(1 - lf); barDrawing = 1; bar_draw_in(); barDrawing = 0; if (lf > 0.002f) gfx_opacity_pop(); } /* (All channels' preview filling the screen: the bar fades with the page) */
+/* iOS 26: the bar in Apple's own Liquid Glass (UIKit views over the picture, src/phone/ios/glassbar_ios.m). The bar here
+   still lays itself out and takes the taps; drawn invisibly, the native one shows it. Elsewhere (no such function): as ever */
+extern void pplat_glassbar(int on, float cy, float r, const float *sl, float px, float pw, float lens, int tab, int root, int cast, int dl, int upd) __attribute__((weak));
 static void bar_draw_in(void) {
-  extern int ph_search_on(void); if (SCR == SCR_LOGIN || !app_splash_done || player_shown()) { CX.seen = 0; side_reset(); return; }
+  extern int ph_search_on(void); if (SCR == SCR_LOGIN || !app_splash_done || player_shown()) { if (pplat_glassbar) pplat_glassbar(0, 0, 0, NULL, 0, 0, -1, -1, 0, 0, 0, 0); CX.seen = 0; side_reset(); return; }
   int tb = ph_tablet(); if (!tb) side_reset(); /* (a phone, or a window made narrow: no sidebar, never left out) */
   float cy = bar_cy(), r = 44; /* the bar's middle line: 88 tall, 18 above the gesture bar (a tablet: at the top) */
   float barW = bar_w(), barX = SB_W / 2 - barW / 2; /* sideways or on a tablet: the bar keeps a phone's width, in the middle */
@@ -765,6 +768,8 @@ static void bar_draw_in(void) {
   if (miniT.v > 0.01f) { float k = fk >= 0 ? clampf((fk - 0.7f) / 0.3f, 0, 1) : miniT.v, h = 106, my = fk >= 0 ? miniY : miniY + (1 - k) * (tb ? -60 : 60), pk = press_k(mX, my, mW - 170, h), s = 1 - 0.03f * pk; /* (pressed on its picture or name: it gives a little; on a button: only the button) */ /* the cast mini player: comes up over the bar, a tap opens the remote */
     gfx_opacity_push(k); gfx_scale_push(s, s, barX + barW / 2, my + h / 2); lglass_p(barX, my, barW, h, 34, RGBA(30, 30, 32, 92), pk); cast_mini_content(barX, my, barW, h); gfx_ring(barX, my, barW, h, 34, 1, WHITE_A(44)); gfx_scale_pop(); gfx_opacity_pop(); } /* (its outline over its picture too) */
   if (ph_dl_active()) { float dx = SLOT(3) + 22, dy = cy - 26; if (tb && tabLbl) { float lw = text_width(T("Downloads"), TAB_F, 700, 0); dx = tabLbl == 2 ? SLOT(3) - (50 + lw) / 2 + 36 : SLOT(3) + lw / 2 + 12; dy = cy - 18; } gfx_circle(dx, dy, 9, ACC2 | 0xff000000u); } /* downloading: a dot on its place (a tablet: on its sign, or after its name) */
+  int natBar = pplat_glassbar && !tb && !barLate && !ph_search_on() && !ph_sheet_shown() && !app_overlay && !qpOpen && qpA.v < 0.005f && !flyT.on; float natLens = -1; int natTab = -1; /* (anything drawn over the bar: the drawn bar, as ever) */
+  if (natBar) gfx_opacity_push(0); /* (the bar's own drawing hidden: its places and taps stay) */
   /* left: the profile, or Back on an inner page */
   { /* the left button: Profile on the tabs, Back inside; swiping back to a tab, one turns into the other under the finger */
     extern int app_back_target(void); int to = app_back_target(); float ph_settings_back_k(void); float sk = SCR == SCR_SET ? ph_settings_back_k() : 0, bkk = fmaxf(bar_back_k(), sk); float want = is_root() ? 1 : (to == SCR_HOME || to == SCR_DISC || to == SCR_LIB) ? bkk : 0;
@@ -815,7 +820,7 @@ static void bar_draw_in(void) {
     static float tail = -1, tailV; if (tail < 0) tail = lx; { float dt = phDt > 0.05f ? 0.05f : phDt; const float k2 = 140, c2 = 2 * sqrtf(140) * 0.92f; for (int q = 0; q < 4; q++) { float h2 = dt / 4, acc = -k2 * (tail - lx) - c2 * tailV; tailV += acc * h2; tail += tailV * h2; } }
     if ((!swT.v && !swiping) || lensSnap) { tail = lx; tailV = 0; lensSnap = 0; }
     float lift = tHold, base = ph - 12, bw0 = tb ? tabW - 8 : base, hh = base * (1 + 0.32f * lift), hw = tb ? bw0 + (hh - base) : hh, /* (a tablet: a capsule as wide as a place) */ sp = fabsf(lv), st = tanhf(sp * 0.9f) * (1 - swT.v), sw = 1 + 0.5f * st * (1 - 0.5f * lift), sh = 1 - 0.14f * st * (1 - 0.5f * lift);
-    float lc = SLOT(1) + lx * w, my = cy; hw *= sw; hh *= sh; float hx = lc - hw / 2, hy = my - hh / 2;
+    float lc = SLOT(1) + lx * w, my = cy; natLens = tabA > 0.5f ? lc : -1; natTab = tab; hw *= sw; hh *= sh; float hx = lc - hw / 2, hy = my - hh / 2;
     if (swT.v > 0.001f) { float a0 = SLOT(1) + lx * w, a1 = SLOT(1) + tail * w, len = fabsf(a0 - a1), thin = 1 - 0.16f * tanhf(len / (w * 0.6f)) * swT.v; /* the liquid drop between head and tail */
       float x0 = fminf(a0, a1) - bw0 / 2, x1 = fmaxf(a0, a1) + bw0 / 2; float nh = base * thin; hx = hx + (x0 - hx) * swT.v; hw = hw + ((x1 - x0) - hw) * swT.v; hh = hh + (nh - hh) * swT.v; hy = my - hh / 2; }
     if (glassOk == 1 && gmOk) { float u0, v0, u1, v1; glass_uv(hx, hy, hw, hh, &u0, &v0, &u1, &v1); if (lift > 0.01f) gfx_shadow(hx, hy + 10 * lift, hw, hh, hh / 2, 30 * lift, BLACK_A((int)(90 * lift))); gfx_liquid_lens(gm[0].tex, gb[0].tex, hx, hy, hw, hh, hh / 2, (40 + 40 * lift) * 1.75f, pillLight(0.3f * tpk * (1 - fminf(lift, 1)) + 0.16f * fminf(lift, 1)), u0, v0, u1, v1); /* (its light: pressed and held blend into each other, softly; it switched between them at once) */ gfx_rrect(hx, hy, hw, hh, hh / 2, col_alpha(ACC, 0.16f * (1 - 0.6f * lift))); }
@@ -832,6 +837,8 @@ static void bar_draw_in(void) {
     hit_act(x, cy - r, w, ph, tab_act, i, 0); }
   if (swOn) gfx_scale_pop();
   el_pop(); if (sideHid > 0.001f) gfx_opacity_pop();
+  if (natBar) gfx_opacity_pop();
+  if (pplat_glassbar) { extern const char *update_avail(void); float sl6[6]; for (int i = 0; i < 6; i++) sl6[i] = SLOT(i); pplat_glassbar(natBar, cy, r, sl6, px, pw, natLens, natTab, is_root(), cast_icon_state(), ph_dl_active() > 0, update_avail() != NULL); }
   /* added to the Library or downloading: a drop of the same glass, holding a round cut of the poster, flies from the finger
      along an arc to its place, smaller as it goes, stretching with its speed; near the end the poster melts into it, and
      the pill swallows it (above: it swells there, its sign pops, a click) */

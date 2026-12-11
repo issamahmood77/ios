@@ -1,0 +1,85 @@
+/* The phone's bar in Apple's own Liquid Glass (iOS 26): UIKit views over the app's picture, in the places the app's bar
+   lays out each frame (phone.c, bar_draw_in). They take no touches: the app's bar under them still does (drawn
+   invisibly there), so every gesture of it stays. Left: the profile (Back on an inner page); the capsule with Home,
+   Library, Downloads and Search and the lens on the place you are in; right: the TV. Not updated for a moment (the
+   player, a screen without the bar): it hides itself. Before iOS 26 or built with an older SDK: nothing here, the
+   app draws its own bar. */
+#import <UIKit/UIKit.h>
+#import <QuartzCore/QuartzCore.h>
+
+UIWindow *ios_window(void);
+extern float sb_layout_w, sb_layout_h;
+
+#if defined(__IPHONE_26_0) && __IPHONE_OS_VERSION_MAX_ALLOWED >= __IPHONE_26_0
+#define SB_HAVE_GLASS 1
+#endif
+
+static UIView *gRoot; static UIVisualEffectView *gL, *gR, *gPill; static UIView *gLens; static UIImageView *gIc[4], *gLIc, *gRIc; static UIView *gDot, *gUpd;
+static CADisplayLink *gLink; static CFTimeInterval gSeen; static int gOn, gTab = -9, gRoot_ = -1, gCast = -1;
+
+@interface SBGlassBarTick : NSObject @end
+@implementation SBGlassBarTick
+- (void)tick:(CADisplayLink *)l { (void)l; if (gRoot && !gRoot.hidden && CACurrentMediaTime() - gSeen > 0.12) { gOn = 0; [UIView animateWithDuration:0.18 animations:^{ gRoot.alpha = 0; } completion:^(BOOL f) { if (f && !gOn) gRoot.hidden = YES; }]; } }
+@end
+static SBGlassBarTick *gTick;
+
+static UIImage *sym(NSString *n, CGFloat pt) { UIImageSymbolConfiguration *c = [UIImageSymbolConfiguration configurationWithPointSize:pt weight:UIImageSymbolWeightSemibold]; return [UIImage systemImageNamed:n withConfiguration:c]; }
+
+static UIVisualEffectView *glass_view(void) {
+  UIVisualEffect *e = nil;
+#ifdef SB_HAVE_GLASS
+  if (@available(iOS 26.0, *)) { UIGlassEffect *g = [UIGlassEffect effectWithStyle:UIGlassEffectStyleRegular]; g.interactive = YES; e = g; }
+#endif
+  if (!e) e = [UIBlurEffect effectWithStyle:UIBlurEffectStyleSystemThinMaterialDark];
+  UIVisualEffectView *v = [[UIVisualEffectView alloc] initWithEffect:e]; v.userInteractionEnabled = NO; v.layer.cornerCurve = kCACornerCurveContinuous; return v;
+}
+
+static int glass_ok(void) {
+#ifdef SB_HAVE_GLASS
+  if (@available(iOS 26.0, *)) return 1;
+#endif
+  return 0;
+}
+
+static void build(void) {
+  UIWindow *w = ios_window(); if (!w || gRoot) return;
+  gRoot = [[UIView alloc] initWithFrame:w.bounds]; gRoot.userInteractionEnabled = NO; gRoot.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight; gRoot.hidden = YES; gRoot.alpha = 0;
+  gL = glass_view(); gR = glass_view(); gPill = glass_view();
+  gLens = [UIView new]; gLens.userInteractionEnabled = NO; gLens.backgroundColor = [UIColor colorWithWhite:1 alpha:0.16]; gLens.layer.cornerCurve = kCACornerCurveContinuous; [gPill.contentView addSubview:gLens];
+  NSString *names[4] = { @"house.fill", @"square.stack.fill", @"arrow.down.circle.fill", @"magnifyingglass" };
+  for (int i = 0; i < 4; i++) { gIc[i] = [[UIImageView alloc] initWithImage:[sym(names[i], 21) imageWithRenderingMode:UIImageRenderingModeAlwaysTemplate]]; gIc[i].contentMode = UIViewContentModeCenter; [gPill.contentView addSubview:gIc[i]]; }
+  gLIc = [UIImageView new]; gLIc.contentMode = UIViewContentModeCenter; gLIc.tintColor = UIColor.whiteColor; [gL.contentView addSubview:gLIc];
+  gRIc = [UIImageView new]; gRIc.contentMode = UIViewContentModeCenter; [gR.contentView addSubview:gRIc];
+  gDot = [UIView new]; gDot.backgroundColor = [UIColor systemBlueColor]; gDot.layer.cornerRadius = 4.5; gDot.hidden = YES;
+  gUpd = [UIView new]; gUpd.backgroundColor = [UIColor systemGreenColor]; gUpd.layer.cornerRadius = 4.5; gUpd.hidden = YES;
+  for (UIView *v in @[ gL, gPill, gR, gDot, gUpd ]) [gRoot addSubview:v];
+  [w addSubview:gRoot];
+  gTick = [SBGlassBarTick new]; gLink = [CADisplayLink displayLinkWithTarget:gTick selector:@selector(tick:)]; [gLink addToRunLoop:NSRunLoop.mainRunLoop forMode:NSRunLoopCommonModes];
+}
+
+/* Called by phone.c every frame the bar is laid out: on 0 (the drawn bar shows instead, or no bar) fades it away. */
+void pplat_glassbar(int on, float cy, float r, const float *sl, float px, float pw, float lens, int tab, int root, int cast, int dl, int upd) {
+  if (on && !glass_ok()) on = 0; /* (no Liquid Glass on this iPhone: the app's own bar) */
+  if (!gRoot) { if (!on) return; build(); if (!gRoot) return; }
+  UIWindow *w = ios_window(); if (!w) return; if (gRoot.superview != w) [w addSubview:gRoot]; else [w bringSubviewToFront:gRoot];
+  if (!on) { if (gOn) { gOn = 0; [UIView animateWithDuration:0.18 animations:^{ gRoot.alpha = 0; } completion:^(BOOL f) { if (f && !gOn) gRoot.hidden = YES; }]; } return; }
+  gSeen = CACurrentMediaTime();
+  if (!gOn) { gOn = 1; gRoot.hidden = NO; [UIView animateWithDuration:0.2 animations:^{ gRoot.alpha = 1; }]; }
+  CGSize s = w.bounds.size; CGFloat kx = s.width / (sb_layout_w > 1 ? sb_layout_w : 1), ky = s.height / (sb_layout_h > 1 ? sb_layout_h : 1);
+  [CATransaction begin]; [CATransaction setDisableActions:YES];
+  CGFloat R = r * kx, Cy = cy * ky;
+  gL.frame = CGRectMake(sl[0] * kx - R, Cy - R, 2 * R, 2 * R); gL.layer.cornerRadius = R;
+  gR.frame = CGRectMake(sl[5] * kx - R, Cy - R, 2 * R, 2 * R); gR.layer.cornerRadius = R;
+  gPill.frame = CGRectMake(px * kx, Cy - R, pw * kx, 2 * R); gPill.layer.cornerRadius = R;
+  CGFloat step = (sl[2] - sl[1]) * kx;
+  for (int i = 0; i < 4; i++) { gIc[i].frame = CGRectMake(sl[1 + i] * kx - px * kx - step / 2, 0, step, 2 * R); gIc[i].tintColor = i == tab ? UIColor.whiteColor : [UIColor colorWithWhite:1 alpha:0.62]; }
+  if (lens >= 0) { CGFloat lh = 2 * R - 10, lw = fmax(lh, step - 6); gLens.hidden = NO; gLens.frame = CGRectMake(lens * kx - px * kx - lw / 2, 5, lw, lh); gLens.layer.cornerRadius = lh / 2; } else gLens.hidden = YES;
+  if (root != gRoot_) { gRoot_ = root; gLIc.image = [sym(root ? @"person.crop.circle.fill" : @"chevron.left", root ? 26 : 21) imageWithRenderingMode:UIImageRenderingModeAlwaysTemplate]; }
+  gLIc.frame = gL.contentView.bounds;
+  if (cast != gCast) { gCast = cast; gRIc.image = [sym(cast == 3 ? @"tv.fill" : @"tv", 20) imageWithRenderingMode:UIImageRenderingModeAlwaysTemplate]; gRIc.tintColor = cast == 3 ? [UIColor systemBlueColor] : [UIColor colorWithWhite:1 alpha:cast == 0 ? 0.45 : 0.95]; }
+  gRIc.frame = gR.contentView.bounds;
+  gDot.hidden = !dl; if (dl) gDot.frame = CGRectMake(sl[3] * kx + 9, Cy - 15, 9, 9);
+  gUpd.hidden = !(upd && root); if (!gUpd.hidden) gUpd.frame = CGRectMake(sl[0] * kx + R * 0.55, Cy - R * 0.75, 9, 9);
+  [CATransaction commit];
+  if (tab != gTab) { gTab = tab; }
+}
