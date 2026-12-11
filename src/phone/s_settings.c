@@ -47,7 +47,7 @@ static const Opt DLQ[] __attribute__((unused)) = { { "small", "Smaller files" },
 static const Opt ASPECT[] = { { "fit", "Original" }, { "fill", "Fill the screen" }, { "zoom", "Zoom" } };
 static const Opt SIZES[] = { { "0", "72%" }, { "1", "80%" }, { "2", "100%" }, { "3", "120%" }, { "4", "140%" }, { "5", "160%" }, { "6", "180%" }, { "7", "200%" }, { "8", "225%" }, { "9", "250%" }, { "10", "300%" } }; /* (to 300%, as the TVs: the same setting) */
 static const Opt COLORS[] = { { "#ffffff", "White" }, { "#ffe600", "Yellow" }, { "#00e5ff", "Cyan" } };
-static const Opt OUTL[] = { { "#000000", "Black" }, { "#ffffff", "White" } };
+static const Opt OUTL[] = { { "#000000", "Black" }, { "#ffffff", "White" }, { "none", "None" } }; /* None: no outline round the words */
 static const Opt BGS[] = { { "0", "None" }, { "1", "Solid" }, { ".6", "Transparent" } };
 static const Opt SPOS[] = { { "3", "3%" }, { "5", "5%" }, { "8", "8%" }, { "10", "10%" }, { "13", "13%" }, { "15", "15%" }, { "18", "18%" }, { "20", "20%" }, { "25", "25%" }, { "30", "30%" } }; /* how high the subtitles sit (the player's Position card goes a percent at a time) */
 static const Opt SKIPO[] = { { "auto", "Auto" }, { "show", "Show" }, { "off", "Off" } }; /* intro and recap: skipped by themselves, a button, or nothing */
@@ -380,7 +380,7 @@ static void sub_preview_draw(float y) {
     if (!pgSet) { tween_set(&pg, want); pgSet = 1; } else if (pg.to != want) tween_to(&pg, want, 0.25f, EASE_OUT); tween_tick(&pg, phDt); ty = y + h - pg.v - lh; if (ty < y + 8) ty = y + 8; }
   int fw = text_sub_weight(700, subfont_lat(), subfont_ar()); float maxW = w - 60; int nl = text_wrap_count(line, maxW, 2, (int)px, fw, 0); if (nl < 1) nl = 1; if (nl > 1) { ty -= (nl - 1) * lh; if (ty < y + 8) ty = y + 8; tw = maxW; } /* (in the subtitle font chosen; a big size: two lines inside the picture, as the player wraps them) */
   if (tb.v > 0.01f) gfx_rrect(SB_W / 2 - tw / 2 - 14, ty - 6, tw + 28, nl * lh + 12, 10, BLACK_A((int)(190 * tb.v)));
-  for (int dx = -2; dx <= 2; dx += 2) for (int dy = -2; dy <= 2; dy += 2) if (dx || dy) text_draw_wrapped(line, SB_W / 2 + dx, ty + dy, maxW, 2, (int)px, fw, col_alpha(out, 0.85f), 0, ALIGN_CENTER, lh);
+  if (strcmp(store_get("subsOutlineColor", "#000000"), "none")) for (int dx = -2; dx <= 2; dx += 2) for (int dy = -2; dy <= 2; dy += 2) if (dx || dy) text_draw_wrapped(line, SB_W / 2 + dx, ty + dy, maxW, 2, (int)px, fw, col_alpha(out, 0.85f), 0, ALIGN_CENTER, lh);
   text_draw_wrapped(line, SB_W / 2, ty, maxW, 2, (int)px, fw, shown, 0, ALIGN_CENTER, lh);
   hit_shield(x, y, w, h); } /* (over the rows scrolling under it: a tap on it reaches none of them) */
 /* Appearance's preview: a title's page in small. A fixed colour: the app's own picture and name in it. From the logo

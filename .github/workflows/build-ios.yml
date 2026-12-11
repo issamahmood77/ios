@@ -1,0 +1,116 @@
+name: Build iOS IPA
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-ios
+  cancel-in-progress: true
+
+jobs:
+  ipa:
+    runs-on: macos-15
+    timeout-minutes: 120
+    env:
+      ORIGIN_BUILD: ${{ github.workspace }}/../origin-build
+      JOBS: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: stable
+          cache: false
+
+      - name: Tools
+        run: |
+          brew install ninja || true
+          rustup target add aarch64-apple-ios
+          mkdir -p "$ORIGIN_BUILD"
+          echo "ORIGIN_BUILD=$(cd "$ORIGIN_BUILD" && pwd)" >> "$GITHUB_ENV"
+          echo "IOS_SDK=$(xcrun --sdk iphoneos --show-sdk-path)" >> "$GITHUB_ENV"
+          echo "GO=$(which go)" >> "$GITHUB_ENV"
+          xcodebuild -version
+
+      - name: Cache dependencies
+        uses: actions/cache@v4
+        with:
+          path: |
+            ${{ env.ORIGIN_BUILD }}/ios/deps
+            ${{ env.ORIGIN_BUILD }}/ios/vlckit
+          key: deps-v1-${{ hashFiles('tools/ios/build-deps.sh', 'tools/ios/sdl-scenes.patch', 'tools/dts/**', 'tools/dovi/**', 'tools/gopeed/**') }}
+
+      - name: Fetch sources
+        run: |
+          set -euxo pipefail
+          P="$ORIGIN_BUILD"; mkdir -p "$P/src" "$P/mac" "$P/ffmpeg"
+          dl() { curl -fsSL --retry 3 -o "$2" "$1"; }
+          [ -f "$P/src/mbedtls-3.6.2.tar.bz2" ] || dl https://github.com/Mbed-TLS/mbedtls/releases/download/mbedtls-3.6.2/mbedtls-3.6.2.tar.bz2 "$P/src/mbedtls-3.6.2.tar.bz2"
+          [ -f "$P/src/curl-8.11.1.tar.xz" ] || dl https://curl.se/download/curl-8.11.1.tar.xz "$P/src/curl-8.11.1.tar.xz"
+          [ -d "$P/mac/SDL2-2.30.12" ] || { dl https://github.com/libsdl-org/SDL/releases/download/release-2.30.12/SDL2-2.30.12.tar.gz /tmp/sdl.tgz; tar -xzf /tmp/sdl.tgz -C "$P/mac"; }
+          [ -d "$P/ffmpeg/ffmpeg-7.1.1" ] || { dl https://ffmpeg.org/releases/ffmpeg-7.1.1.tar.xz /tmp/ff.txz; tar -xJf /tmp/ff.txz -C "$P/ffmpeg"; }
+          G="$P/gopeed/src"
+          if [ ! -d "$G/.git" ]; then
+            mkdir -p "$G"; git -C "$G" init -q; git -C "$G" remote add origin https://github.com/GopeedLab/gopeed.git
+            git -C "$G" fetch -q --depth 1 origin e0951de270dee2703bb5bea0e81832c7e701aeef; git -C "$G" checkout -q --detach FETCH_HEAD
+          fi
+
+      - name: VLCKit (prebuilt, from VideoLAN)
+        run: |
+          set -euxo pipefail
+          V="$ORIGIN_BUILD/ios/vlckit"
+          if ! ls -d "$V"/x/*.xcframework >/dev/null 2>&1; then
+            mkdir -p "$V/x"
+            URL=$(curl -fsSL https://cdn.cocoapods.org/Specs/b/f/7/MobileVLCKit/3.6.0/MobileVLCKit.podspec.json | python3 -c 'import sys,json; print(json.load(sys.stdin)["source"]["http"])')
+            echo "$URL"; curl -fsSL --retry 3 -o /tmp/vlc.tar.xz "$URL"; tar -xJf /tmp/vlc.tar.xz -C "$V/x"
+            find "$V/x" -maxdepth 3 -name '*.xcframework' -exec mv {} "$V/x/" \; || true
+          fi
+          SLICE=$(find "$V/x" -type d -name 'ios-arm64*' | grep -v -i simulator | head -1)
+          echo "VLCKIT=$SLICE" >> "$GITHUB_ENV"; ls "$SLICE/MobileVLCKit.framework"
+
+      - name: Torrent engine (prebuilt, from the official release)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euxo pipefail
+          D="$ORIGIN_BUILD/ios/deps/lib"; mkdir -p "$D"
+          if [ ! -f "$D/sbengine.framework/sbengine" ]; then
+            gh release download -R stremio-origin/ios --pattern '*.ipa' -D /tmp/rel
+            unzip -q /tmp/rel/*.ipa -d /tmp/relx
+            cp -R /tmp/relx/Payload/StremioOrigin.app/Frameworks/sbengine.framework "$D/"
+          fi
+          ls -l "$D/sbengine.framework"
+
+      - name: Build libraries
+        run: tools/ios/build-deps.sh mbedtls curl sdl dl dovi prev
+
+      - name: Keys (optional secret)
+        env:
+          KEYS_ENV: ${{ secrets.KEYS_ENV }}
+        run: |
+          [ -n "$KEYS_ENV" ] && printf '%s\n' "$KEYS_ENV" > "$ORIGIN_BUILD/keys.env" || echo "no KEYS_ENV secret: TMDB/Trakt keys are entered in the app"
+
+      - name: Build app
+        run: SB_RELEASE=1 tools/ios/build.sh
+
+      - name: Pack IPA
+        run: tools/ios/ipa.sh
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: StremioOrigin-ipa
+          path: dist/*.ipa
+
+      - name: Publish to Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="build-${GITHUB_RUN_NUMBER}"
+          gh release create "$TAG" dist/*.ipa -R "$GITHUB_REPOSITORY" --title "Stremio Origin (build ${GITHUB_RUN_NUMBER})" --notes "Unsigned IPA built from $(git rev-parse --short HEAD). Install with Sideloadly / AltStore." --prerelease
