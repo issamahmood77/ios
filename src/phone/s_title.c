@@ -281,7 +281,7 @@ static float ep_draw(int k, float x, float y, float cw, float ch) {
       if (!bt || !ph_picture(bt, x, y, tw, th, er, WHITE_A(110))) ph_box(x, y, tw, th, er); }
     else if (!shown) ph_box(x, y, tw, th, er);
     if (unrel) { const char *u = T("Upcoming"); float ph = 34, pw = text_width(u, F_TINY, 700, 0.2f) + 46, px = x + 10, py = y + 10; /* not out yet: the TV's tag, top left, a dot of the theme's colour */
-      gfx_shadow(px, py + 3, pw, ph, ph / 2, 12, BLACK_A(110)); gfx_rrect(px, py, pw, ph, ph / 2, RGBA(14, 12, 20, 178)); gfx_rrect_v(px, py, pw, ph, ph / 2, WHITE_A(26), WHITE_A(6)); gfx_ring(px, py, pw, ph, ph / 2, 1, WHITE_A(46));
+      gfx_shadow(px, py + 3, pw, ph, ph / 2, 12, BLACK_A(110)); gfx_rrect(px, py, pw, ph, ph / 2, RGBA(12, 12, 14, 178)); gfx_rrect_v(px, py, pw, ph, ph / 2, WHITE_A(26), WHITE_A(6)); gfx_ring(px, py, pw, ph, ph / 2, 1, WHITE_A(46));
       gfx_circle(px + 19, py + ph / 2, 4.5f, ACC2); text_draw(u, px + 32, py + ph / 2 - text_line_height(F_TINY) / 2.0f, F_TINY, 700, WHITE_A(245), 0.2f, 0, ALIGN_LEFT); }
 
     if (D.watched && D.watched[e - D.eps]) { gfx_circle(x + tw - 22, y + 22, 16, ACC); icon_draw("check", x + tw - 32, y + 12, 20, ACC_FG); }
@@ -390,7 +390,7 @@ static void draw(void) { ph_fly_ready(&D.it);
       float hk = main ? mainHold : i == 1 ? dlHold : 0; float pk = press_k(x, y, w, h), ks = hk > 0 ? 1 - 0.05f * pk + 0.12f * hk * hk * (3 - 2 * hk) + 0.05f * pk : 1 - 0.05f * pk; gfx_scale_push(ks, ks, x + w / 2, y + h / 2); /* Play held: it swells as the hold fills (the streams come at the end) */
       if (hk > 0) gfx_shadow(x, y, w, h, h / 2, 34 * hk, col_alpha(ACC | 0xff000000u, 0.7f * hk)); /* (its glow in the theme) */
       if (main) gfx_rrect(x, y, w, h, h / 2, WHITE_A(245)); else { gfx_rrect(x, y, w, h, h / 2, WHITE_A(pk > 0 ? (int)(18 + 22 * pk) : 14)); if (ok > 0.01f) gfx_rrect(x, y, w, h, h / 2, col_alpha(ACC, 0.36f * ok)); gfx_ring(x, y, w, h, h / 2, 1, WHITE_A((int)(26 * (1 - ok)))); }
-      uint32_t c = main ? RGB(14, 12, 20) : col_mix(WHITE_A(235), ACC3 | 0xff000000u, ok); float icx = bare ? x + w / 2 - 20 : x + 24, icy = y + h / 2 - 20;
+      uint32_t c = main ? RGB(12, 12, 14) : col_mix(WHITE_A(235), ACC3 | 0xff000000u, ok); float icx = bare ? x + w / 2 - 20 : x + 24, icy = y + h / 2 - 20;
       if (i == 2 || i == 4) { const char *offI = i == 2 ? "ph_plus" : "eye", *onI = i == 2 ? "ph_lib" : "check"; /* (in the Library: the bar's sign; the tick is Watched's alone) */ float pop = 1 + 0.22f * sinf(ok * (float)M_PI) * (onT[i].to != onT[i].v || (ok > 0.02f && ok < 0.98f)); gfx_scale_push(pop, pop, icx + 20, icy + 20);
         if (ok < 0.99f) icon_draw_rot(offI, icx, icy, 40, col_alpha(c, 1 - ok), 90 * ok); if (ok > 0.01f) icon_draw_rot(onI, icx, icy, 40, col_alpha(c, ok), -90 * (1 - ok)); gfx_scale_pop(); }
       else if (bare) icon_draw(ic[i], icx, icy, 40, c);
@@ -428,7 +428,7 @@ static void draw(void) { ph_fly_ready(&D.it);
       if (seen != (int)D.gen) { seen = (int)D.gen; tween_set(&pX, onX); tween_set(&pW, onW); tween_set(&epA, 1); lastCur = D.cur; seaS.pos = clampf(onX - 60, 0, seaS.max); seaS.vel = 0; } /* opened: the season on shows */ else { tween_to(&pX, onX, 0.32f, EASE_WEB); tween_to(&pW, onW, 0.32f, EASE_WEB); }
       if (lastCur != D.cur) { lastCur = D.cur; tween_set(&epA, 0); tween_to(&epA, 1, 0.35f, EASE_OUT); } tween_tick(&pX, phDt); tween_tick(&pW, phDt); tween_tick(&epA, phDt); seasonK = epA.v;
       gfx_rrect(x0 + pX.v, y, pW.v, h, h / 2, WHITE_A(240));
-      x = x0; for (int i = 0; i < n; i++) { float c = clampf(1 - fabsf((x - x0) - pX.v) / ws[i], 0, 1); text_draw(nm[i], x + ws[i] / 2, y + h / 2 - text_line_height(F_SMALL + 1) / 2.0f, F_SMALL + 1, 700, col_mix(WHITE_A(220), RGB(14, 12, 20), c), 0, 0, ALIGN_CENTER); x += ws[i] + gap; }
+      x = x0; for (int i = 0; i < n; i++) { float c = clampf(1 - fabsf((x - x0) - pX.v) / ws[i], 0, 1); text_draw(nm[i], x + ws[i] / 2, y + h / 2 - text_line_height(F_SMALL + 1) / 2.0f, F_SMALL + 1, 700, col_mix(WHITE_A(220), RGB(12, 12, 14), c), 0, 0, ALIGN_CENTER); x += ws[i] + gap; }
       y += h + 22; }
     Season *se = &D.seasons[D.cur < D.ns ? D.cur : 0];
     gfx_opacity_push(0.2f + 0.8f * seasonK); gfx_offset_push(70 * (1 - seasonK), 0); /* the season's episodes slide in */
@@ -463,7 +463,7 @@ static void sticky_logo(void) { if (!SL.on) return; SL.on = 0;
       gfx_rrect_h(ox, oy, e, oh, oh / 2, col_alpha(ec, 0.85f), col_alpha(ec, 0)); gfx_rrect_h(ox + ow - e, oy, e, oh, oh / 2, col_alpha(ec, 0), col_alpha(ec, 0.85f)); gfx_opacity_pop(); }
     if (a > 0.01f) { float la = 0; GLuint lt2 = SL.url[0] ? img_get(SL.url, (int)(lw + 0.5f), (int)(lh + 0.5f), &la) : 0; /* (the logo made at the island's own size: sharp, not the page's big one shrunk) */ gfx_opacity_push(a * SL.a); if (mok && ml < 0.3f) { float bx = icx + iw / 2 + S / 2 - lw / 2 - 6 * u, by = it + ih / 2 - lh / 2 - 3 * u, bw = lw + 12 * u, bh = lh + 6 * u; gfx_rrect(bx, by, bw, bh, fminf(bh / 2, 8 * u), WHITE_A(230)); } /* (a dark logo, lost on black: a light plate under it so it reads) */ gfx_image(lt2 ? lt2 : SL.tex, icx + iw / 2 + S / 2 - lw / 2, it + ih / 2 - lh / 2, lw, lh, 0, WHITE_A(255), 0, 0, 1, 1); gfx_opacity_pop(); }
     return; }
-  if (bk > 0.002f) { phone_top_glass(INS_T, bk); float px = cx - w / 2 - 34, py = cy - h / 2 - 16, pw = w + 68, ph = h + 32; ph_top_pill(px, py, pw, ph, bk, 0); gfx_rrect(px, py, pw, ph, ph / 2, RGBA(14, 12, 20, (int)(150 * bk))); } /* (the pill as the logo docks; deeper inside, any logo reads on it) */
+  if (bk > 0.002f) { phone_top_glass(INS_T, bk); float px = cx - w / 2 - 34, py = cy - h / 2 - 16, pw = w + 68, ph = h + 32; ph_top_pill(px, py, pw, ph, bk, 0); gfx_rrect(px, py, pw, ph, ph / 2, RGBA(12, 12, 14, (int)(150 * bk))); } /* (the pill as the logo docks; deeper inside, any logo reads on it) */
   gfx_opacity_push(SL.a); gfx_image(SL.tex, cx - w / 2, cy - h / 2, w, h, 0, WHITE_A(255), 0, 0, 1, 1); gfx_opacity_pop(); }
 static int key(int k) { if (k == K_CH_UP) { scroll_top(&D.v); return 1; } return 0; }
 static const Item *focused(void) { return NULL; }

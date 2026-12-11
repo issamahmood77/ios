@@ -86,7 +86,7 @@ static void state_mark(const char *id, float x, float y, float r, int playing) {
   float mk = (float)((app_now() - MK[mi].at) / 0.35); mk = mk < 0 ? 0 : mk > 1 ? 1 : mk; mk = mk * mk * (3 - 2 * mk); if (mk <= 0.003f || !st) return;
   gfx_opacity_push(mk);
   if (st > 0) live_dot(x, y, r);
-  else { gfx_circle(x, y, r * 1.9f, RGBA(12, 11, 17, 170)); off_sign(x - r * 1.4f, y - r * 1.4f, r * 2.8f, RGBA(12, 11, 17, 255)); }
+  else { gfx_circle(x, y, r * 1.9f, RGBA(10, 10, 12, 170)); off_sign(x - r * 1.4f, y - r * 1.4f, r * 2.8f, RGBA(10, 10, 12, 255)); }
   gfx_opacity_pop(); }
 
 /* ---- the catalogs as tabs (pointing at core's channels; the favourites and recent ones their own small copies) ---- */
@@ -180,7 +180,7 @@ static void acts_row(float x, float y, const char *id, int fav) {
   float h = 76, gap = 12; static Tween onT; static char onId[64]; if (strcmp(onId, id)) { snprintf(onId, sizeof onId, "%s", id); tween_set(&onT, fav); } /* (another channel: as it is, no animation) */
   tween_to(&onT, fav, 0.38f, EASE_OUT); tween_tick(&onT, phDt); float ok = onT.v;
   { float pk = press_hv(x, y, h, h), ks = 1 - 0.06f * pk + 0.06f * phHv; gfx_scale_push(ks, ks, x + h / 2, y + h / 2);
-    gfx_circle(x + h / 2, y + h / 2, h / 2, WHITE_A(245)); icon_draw("play", x + h / 2 - 18, y + h / 2 - 20, 40, RGB(14, 12, 20)); gfx_scale_pop(); hit_act(x, y, h, h, play_act, 0, 0); x += h + gap; }
+    gfx_circle(x + h / 2, y + h / 2, h / 2, WHITE_A(245)); icon_draw("play", x + h / 2 - 18, y + h / 2 - 20, 40, RGB(12, 12, 14)); gfx_scale_pop(); hit_act(x, y, h, h, play_act, 0, 0); x += h + gap; }
   { float pk = press_hv(x, y, h, h), ks = 1 - 0.06f * pk + 0.06f * phHv; gfx_scale_push(ks, ks, x + h / 2, y + h / 2);
     gfx_rrect(x, y, h, h, h / 2, WHITE_A(pk > 0 ? (int)(18 + 22 * pk) : 14)); if (ok > 0.01f) gfx_rrect(x, y, h, h, h / 2, col_alpha(ACC, 0.36f * ok)); gfx_ring(x, y, h, h, h / 2, 1, WHITE_A((int)(26 * (1 - ok))));
     uint32_t c = col_mix(WHITE_A(235), ACC3 | 0xff000000u, ok); float icx = x + h / 2 - 20, icy = y + h / 2 - 20;
@@ -200,8 +200,8 @@ static void pg_tile(const LiveCh *c, float x, float y, float w, float h, int sel
   gfx_scale_push(s, s, cx, cy);
   ch_face(c, x, y, w, h, r, 0.62f, 0.56f, 22);
   state_mark(c->id, x + 16, y + 16, 5, is_playing(c->id));
-  if (live_pinned(c->id)) { gfx_circle(x + w - 20, y + 20, 14, RGBA(12, 11, 17, 190)); icon_draw("star", x + w - 29, y + 11, 18, GOLD); }
-  if (is_playing(c->id)) { gfx_rrect(x + w - 44, y + h - 32, 32, 22, 8, RGBA(12, 11, 17, 190)); eq_bars(x + w - 38, y + h - 28, 14, ACC2); }
+  if (live_pinned(c->id)) { gfx_circle(x + w - 20, y + 20, 14, RGBA(10, 10, 12, 190)); icon_draw("star", x + w - 29, y + 11, 18, GOLD); }
+  if (is_playing(c->id)) { gfx_rrect(x + w - 44, y + h - 32, 32, 22, 8, RGBA(10, 10, 12, 190)); eq_bars(x + w - 38, y + h - 28, 14, ACC2); }
   if (sel) gfx_ring_out(x, y, w, h, r, 3, ACC2);
   if (hold > 0) { hold_trace_draw(x, y, w, h, r, ease_apply(EASE_IN_OUT, hold)); ph_held_at(x, y, w, h); }
   gfx_scale_pop(); }

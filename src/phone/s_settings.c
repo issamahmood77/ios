@@ -79,7 +79,7 @@ static void tk_link(int a, int b);
 static int tkLinking;
 static void page_act(int p, int b) { (void)b; S.page = p;
   if (p == P_TRAKT && !tkLinking && scrobble_state() != TRAKT_LINKED && trakt_client_id()[0]) tk_link(0, 0); } /* Trakt not connected: its code comes at once (no Connect step first) */
-static void card(float x, float y, float w, float h) { ph_glass(x, y, w, h, 28, RGBA(16, 14, 22, 92)); } /* glass, as the bar's pills: the page blurred under it, a light rim */
+static void card(float x, float y, float w, float h) { ph_glass(x, y, w, h, 28, RGBA(30, 30, 32, 92)); } /* glass, as the bar's pills: the page blurred under it, a light rim */
 static float grp_h(float y, float h) { gx = PAD; gw = SB_W - 2 * PAD; gTop = y; gRows = 1; gRow = 0; gH = h; card(gx, y, gw, gH); return y; }
 static float grp(float y, int rows) { gx = PAD; gw = SB_W - 2 * PAD; gTop = y; gRows = rows; gRow = 0; gH = rows * RH;
   card(gx, y, gw, gH); return y; }
@@ -267,7 +267,7 @@ static void seg_row(float y, const char *label, const char *key, const Opt *o, i
   for (int q = 0; q < 12; q++) if (glKey[q] && !strcmp(glKey[q], key)) { k = q; break; } if (k < 0) for (int q = 0; q < 12; q++) if (!glKey[q]) { glKey[q] = key; k = q; break; } if (k < 0) k = 11;
   float lx = sx; for (int i = 0; i < ci; i++) lx += ws[i]; if (gl[k][1].v <= 0) { tween_set(&gl[k][0], lx); tween_set(&gl[k][1], ws[ci]); } tween_to(&gl[k][0], lx, 0.3f, EASE_WEB); tween_to(&gl[k][1], ws[ci], 0.3f, EASE_WEB); tween_tick(&gl[k][0], phDt); tween_tick(&gl[k][1], phDt);
   gfx_rrect(sx - 4, sy - 4, sw + 8, sh + 8, (sh + 8) / 2, WHITE_A(14)); gfx_rrect(gl[k][0].v, sy, gl[k][1].v, sh, sh / 2, WHITE_A(235));
-  float x = sx; for (int i = 0; i < n; i++) { float c = clampf(1 - fabsf(x - gl[k][0].v) / ws[i], 0, 1); text_draw(T(o[i].lb), x + ws[i] / 2, sy + sh / 2 - text_line_height(F_SMALL) / 2.0f, F_SMALL, 700, col_mix(WHITE_A(210), RGB(14, 12, 20), c), 0, 0, ALIGN_CENTER);
+  float x = sx; for (int i = 0; i < n; i++) { float c = clampf(1 - fabsf(x - gl[k][0].v) / ws[i], 0, 1); text_draw(T(o[i].lb), x + ws[i] / 2, sy + sh / 2 - text_line_height(F_SMALL) / 2.0f, F_SMALL, 700, col_mix(WHITE_A(210), RGB(12, 12, 14), c), 0, 0, ALIGN_CENTER);
     if (nseg < 12) hit_act(x, sy - 16, ws[i], sh + 32, seg_act, nseg, i); x += ws[i]; }
   if (nseg < 12) { segKeys[nseg] = key; segOpts[nseg] = o; segCustom[nseg] = custom; nseg++; } }
 static const Opt DLQ3[] = { { "small", "Smaller" }, { "balanced", "Balanced" }, { "best", "Best" } };
@@ -308,7 +308,7 @@ static float dl_page(float y) {
     float h = 210; grp_h(y, h); float sx = gx + 22, sw = gw - 44, sh = 72, sy = y + 22, seg = sw / 3; static Tween gq; float tx = cur < 0 ? -1 : sx + cur * seg;
     if (cur >= 0) { if (gq.v <= 0) tween_set(&gq, tx); tween_to(&gq, tx, 0.32f, EASE_WEB); } tween_tick(&gq, phDt);
     gfx_rrect(sx, sy, sw, sh, sh / 2, WHITE_A(14)); if (cur >= 0) gfx_rrect(gq.v + 4, sy + 4, seg - 8, sh - 8, (sh - 8) / 2, WHITE_A(238));
-    for (int i = 0; i < 3; i++) { float x = sx + i * seg, c = cur >= 0 ? clampf(1 - fabsf(x - gq.v) / seg, 0, 1) : 0; text_draw(T(DLQ3[i].lb), x + seg / 2, sy + sh / 2 - text_line_height(F_SMALL + 1) / 2.0f, F_SMALL + 1, 800, col_mix(WHITE_A(220), RGB(14, 12, 20), c), 0, 0, ALIGN_CENTER); hit_act(x, sy, seg, sh, dlq_act, i, 0); }
+    for (int i = 0; i < 3; i++) { float x = sx + i * seg, c = cur >= 0 ? clampf(1 - fabsf(x - gq.v) / seg, 0, 1) : 0; text_draw(T(DLQ3[i].lb), x + seg / 2, sy + sh / 2 - text_line_height(F_SMALL + 1) / 2.0f, F_SMALL + 1, 800, col_mix(WHITE_A(220), RGB(12, 12, 14), c), 0, 0, ALIGN_CENTER); hit_act(x, sy, seg, sh, dlq_act, i, 0); }
     double mb; int res, hdr; ph_dl_prefs(&mb, &res, &hdr); char ep[40], line[200], rs[24]; /* what it means: a 45-minute episode's size, the picture at most, HDR */
     if (mb > 0) { gb_s(mb * 1e6 / 8 * 45 * 60, ep, sizeof ep); } else snprintf(ep, sizeof ep, "%s", T("as big as your internet speed allows"));
     snprintf(rs, sizeof rs, "%s", res == 720 ? "720p" : res == 1080 ? "1080p" : res == 2160 ? "4K" : T("the phone\xe2\x80\x99s best"));
@@ -402,9 +402,9 @@ static float look_preview(float y) {
   /* its name: the title's logo when it shows a title */
   { float ly = y + h * 0.18f; int drew = 0; if (have && ci.logo[0]) { float lw = w * 0.5f, lh = 84, asp = 0; GLuint lt = img_get(ci.logo, (int)lw, (int)lh, &asp); if (lt && asp > 0) { float ww = lh * asp, hh2 = lh; if (ww > lw) { ww = lw; hh2 = ww / asp; } gfx_opacity_push(prevI >= 0 ? xf.v : 1); gfx_image(lt, cx - ww / 2, ly + 40 - hh2 / 2, ww, hh2, 0, WHITE_A(255), 0, 0, 1, 1); gfx_opacity_pop(); drew = 1; } }
     if (!drew) text_draw(have ? ci.name : "Origin", cx, ly, F_H1, 900, TXT, -0.8f, w - 60, ALIGN_CENTER); }
-  uint32_t fg = (((ac[0] >> 16) & 255) * 0.299f + ((ac[0] >> 8) & 255) * 0.587f + (ac[0] & 255) * 0.114f) > 170 ? RGB(14, 12, 20) : WHITE_A(255);
+  uint32_t fg = (((ac[0] >> 16) & 255) * 0.299f + ((ac[0] >> 8) & 255) * 0.587f + (ac[0] & 255) * 0.114f) > 170 ? RGB(12, 12, 14) : WHITE_A(255);
   float py = y + h * 0.18f + 86, pw = 190, ph = 66, gap = 14, rowW = pw + gap + ph + gap + 150, rx = cx - rowW / 2;
-  gfx_rrect(rx, py, pw, ph, ph / 2, WHITE_A(245)); icon_draw("play", rx + 26, py + ph / 2 - 17, 34, RGB(14, 12, 20)); text_draw(T("Play"), rx + 72, py + ph / 2 - text_line_height(F_SMALL + 1) / 2.0f, F_SMALL + 1, 800, RGB(14, 12, 20), 0, 0, ALIGN_LEFT);
+  gfx_rrect(rx, py, pw, ph, ph / 2, WHITE_A(245)); icon_draw("play", rx + 26, py + ph / 2 - 17, 34, RGB(12, 12, 14)); text_draw(T("Play"), rx + 72, py + ph / 2 - text_line_height(F_SMALL + 1) / 2.0f, F_SMALL + 1, 800, RGB(12, 12, 14), 0, 0, ALIGN_LEFT);
   rx += pw + gap; gfx_circle(rx + ph / 2, py + ph / 2, ph / 2, col_alpha(ac[0], 0.38f)); icon_draw("ph_check", rx + ph / 2 - 18, py + ph / 2 - 18, 36, ac[2]);
   rx += ph + gap; gfx_rrect(rx, py + 6, 150, ph - 12, (ph - 12) / 2, col_alpha(ac[0], 0.9f)); text_draw(T("Series"), rx + 75, py + ph / 2 - text_line_height(F_SMALL) / 2.0f, F_SMALL, 800, fg, 0, 0, ALIGN_CENTER);
   float bw = w * 0.7f, bx = cx - bw / 2, by = py + ph + 46; gfx_rrect(bx, by, bw, 8, 4, WHITE_A(40)); gfx_rrect(bx, by, bw * 0.62f, 8, 4, ac[0]); gfx_circle(bx + bw * 0.62f, by + 4, 12, WHITE_A(250));
@@ -472,7 +472,7 @@ static float rows_page(float y) {
     if (m < 0.99f) { gfx_opacity_push(1 - m); text_draw(T("Hold a row's name to arrange"), SB_W / 2, y + bh / 2 - text_line_height(F_SMALL) / 2.0f, F_SMALL, 600, TXT3, 0, SB_W - 2 * PAD, ALIGN_CENTER); gfx_opacity_pop(); }
     if (m > 0.01f) { gfx_opacity_push(m); gfx_rrect(bx, y + 6, bw, bh - 12, (bh - 12) / 2, col_alpha(ACC, 0.22f)); gfx_ring(bx, y + 6, bw, bh - 12, (bh - 12) / 2, 1, col_alpha(ACC, 0.5f));
       icon_draw("ph_sliders", bx + 24, y + bh / 2 - 15, 30, WHITE_A(235)); text_draw(T("Drag rows to move them"), bx + 24 + 30 + 14, y + bh / 2 - text_line_height(F_SMALL) / 2.0f, F_SMALL, 700, WHITE_A(240), 0, bw - 24 - 30 - 14 - 150, ALIGN_START);
-      { const char *dn = T("Done"); float dw = text_width(dn, F_SMALL, 800, 0) + 44, dh = bh - 28, dxx = bx + bw - 10 - dw, dy = y + 14, pk = press_k(dxx, dy, dw, dh); gfx_rrect(dxx, dy, dw, dh, dh / 2, pk > 0 ? WHITE_A(255) : WHITE_A(235)); text_draw(dn, dxx + dw / 2, dy + dh / 2 - text_line_height(F_SMALL) / 2.0f, F_SMALL, 800, RGB(14, 12, 20), 0, 0, ALIGN_CENTER); if (arMode) hit_act(dxx - 8, y, dw + 16, bh, ar_done, 0, 0); }
+      { const char *dn = T("Done"); float dw = text_width(dn, F_SMALL, 800, 0) + 44, dh = bh - 28, dxx = bx + bw - 10 - dw, dy = y + 14, pk = press_k(dxx, dy, dw, dh); gfx_rrect(dxx, dy, dw, dh, dh / 2, pk > 0 ? WHITE_A(255) : WHITE_A(235)); text_draw(dn, dxx + dw / 2, dy + dh / 2 - text_line_height(F_SMALL) / 2.0f, F_SMALL, 800, RGB(12, 12, 14), 0, 0, ALIGN_CENTER); if (arMode) hit_act(dxx - 8, y, dw + 16, bh, ar_done, 0, 0); }
       gfx_opacity_pop(); }
     y += bh + 8; }
   arTop = y;
@@ -503,8 +503,8 @@ static float rows_page(float y) {
     if (!arYOk) arHv[i] = h->hidden; else arHv[i] += ((float)h->hidden - arHv[i]) * fminf(1, phDt * 10); float hv = arHv[i]; /* (hidden or shown: eased, never a jump) */
     float ux = PAD - 8, uw = SB_W - 2 * PAD + 16, uh = AR_UH - 16; static float dimK; if (i == 0) dimK += ((arPick >= 0 ? 1.0f : 0.0f) - dimK) * fminf(1, phDt * 9); float op = (1 - 0.58f * hv) * (car ? 1 : 1 - 0.4f * dimK); /* (the others dim as one is taken, and come back, eased) */
     float lift = car ? 1 - powf(1 - clampf((float)((app_now() - arPickAt) / 0.22), 0, 1), 3) : i == arDropRow ? 1 - clampf((float)((app_now() - arDropAt) / 0.35), 0, 1) : 0; /* (taken: it lifts; set down: it settles) */
-    int hr = i == arHoldRow; float hk = hr ? arHoldK : 0; if (hk > 0) { float s2 = 1 + 0.025f * hk; gfx_scale_push(s2, s2, SB_W / 2, ry + uh / 2); gfx_shadow(ux, ry + 10, uw, uh, 30, 40, BLACK_A((int)(110 * hk))); gfx_rrect(ux, ry, uw, uh, 30, RGBA(46, 41, 59, (int)(200 * hk))); gfx_ring(ux, ry, uw, uh, 30, 2, col_alpha(ACC, 0.7f * hk)); } /* (the hold filling: the row rises toward being taken) */
-    if (lift > 0.01f) { float ls = 1 + 0.035f * lift; gfx_scale_push(ls, ls, SB_W / 2, ry + uh / 2); gfx_shadow(ux, ry + 10 + 8 * lift, uw, uh, 30, 40, BLACK_A((int)(150 * lift))); gfx_rrect(ux, ry, uw, uh, 30, RGBA(46, 41, 59, (int)(236 * lift))); gfx_ring(ux, ry, uw, uh, 30, 2, col_alpha(ACC, 0.8f * lift)); } /* (lifted on its card, ringed; eased in and out) */
+    int hr = i == arHoldRow; float hk = hr ? arHoldK : 0; if (hk > 0) { float s2 = 1 + 0.025f * hk; gfx_scale_push(s2, s2, SB_W / 2, ry + uh / 2); gfx_shadow(ux, ry + 10, uw, uh, 30, 40, BLACK_A((int)(110 * hk))); gfx_rrect(ux, ry, uw, uh, 30, RGBA(48, 48, 50, (int)(200 * hk))); gfx_ring(ux, ry, uw, uh, 30, 2, col_alpha(ACC, 0.7f * hk)); } /* (the hold filling: the row rises toward being taken) */
+    if (lift > 0.01f) { float ls = 1 + 0.035f * lift; gfx_scale_push(ls, ls, SB_W / 2, ry + uh / 2); gfx_shadow(ux, ry + 10 + 8 * lift, uw, uh, 30, 40, BLACK_A((int)(150 * lift))); gfx_rrect(ux, ry, uw, uh, 30, RGBA(48, 48, 50, (int)(236 * lift))); gfx_ring(ux, ry, uw, uh, 30, 2, col_alpha(ACC, 0.8f * lift)); } /* (lifted on its card, ringed; eased in and out) */
     gfx_opacity_push(op);
     for (int k = 0; k < 3; k++) gfx_rrect(PAD + 6, ry + 34 + k * 11, 30, 4, 2, WHITE_A(car ? 235 : 150)); /* the handle */
     { const char *fr = ar_from(h); float tagW = fr[0] ? fminf(text_width(fr, F_SMALL - 3, 700, 0) + 24, 220) : 0, maxT = SB_W - 2 * PAD - 54 - 120 - (text_width(T("Hidden"), F_SMALL, 600, 0) + 16) * hv - (tagW > 0 ? tagW + 12 : 0); /* (a hidden one's name never under its "Hidden") */
@@ -655,7 +655,7 @@ static float page_body(int pg, float y, const char **titleOut) { const char *tit
         for (int k = 0; k < total; k++) { float xx = gx + (gw - (cols * d + (cols - 1) * 16)) / 2 + (k % cols) * (d + 16), yy = y + 26 + (k / cols) * (d + 16); const char *key = k == 0 ? "logo" : k == 1 ? "adaptive" : ACCENT_KEYS[k - 2]; int on = !strcmp(cur, key);
           float pk = press_k(xx, yy, d, d), sc = 1 - 0.08f * pk; gfx_scale_push(sc, sc, xx + d / 2, yy + d / 2);
           if (k < 2) { /* a title's own colours: a sweep of them, with its mark */ for (int q = 0; q < 6; q++) { const uint32_t *c = settings_accent_rgb(q * 3); float a0 = q * 60 * (float)M_PI / 180; gfx_circle(xx + d / 2 + d * 0.18f * sinf(a0), yy + d / 2 - d * 0.18f * cosf(a0), d * 0.3f, 0xff000000u | c[0]); }
-            gfx_circle(xx + d / 2, yy + d / 2, d * 0.26f, RGBA(16, 14, 22, 220)); if (k == 0) text_draw("Aa", xx + d / 2, yy + d / 2 - text_line_height(F_TINY) / 2.0f, F_TINY, 900, WHITE_A(240), 0, 0, ALIGN_CENTER); else icon_draw("st_look", xx + d / 2 - 12, yy + d / 2 - 12, 24, WHITE_A(240)); }
+            gfx_circle(xx + d / 2, yy + d / 2, d * 0.26f, RGBA(30, 30, 32, 220)); if (k == 0) text_draw("Aa", xx + d / 2, yy + d / 2 - text_line_height(F_TINY) / 2.0f, F_TINY, 900, WHITE_A(240), 0, 0, ALIGN_CENTER); else icon_draw("st_look", xx + d / 2 - 12, yy + d / 2 - 12, 24, WHITE_A(240)); }
           else if (k == 29) { gfx_rrect_v(xx, yy, d, d, d / 2, RGB(0xd8, 0xdd, 0xe6), RGB(0x6a, 0x72, 0x85)); gfx_rrect_v(xx + d * 0.1f, yy + d * 0.05f, d * 0.8f, d * 0.45f, d * 0.22f, WHITE_A(90), WHITE_A(0)); gfx_ring(xx, yy, d, d, d / 2, 1, WHITE_A(110)); } /* graphite: a little glass */
           else { const uint32_t *c = settings_accent_rgb(k - 2); gfx_circle(xx + d / 2, yy + d / 2, d / 2, 0xff000000u | c[0]); gfx_rrect_v(xx, yy, d, d, d / 2, WHITE_A(50), WHITE_A(0)); }
           if (on) { gfx_ring(xx - 6, yy - 6, d + 12, d + 12, (d + 12) / 2, 3, WHITE_A(235)); if (k >= 2) icon_draw("ph_check", xx + d / 2 - 15, yy + d / 2 - 15, 30, WHITE_A(255)); }

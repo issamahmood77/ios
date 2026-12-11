@@ -320,12 +320,12 @@ static void wn_url(int a, int b) { (void)b; const char *u = a ? welcome_github_u
 /* a pill as the sheets' own (Support's): round ends, glass; lit: the accent's glass, its words in the accent's ink */
 static void pill_btn(float x, float y, float w, float h, const char *label, int lit, HitFn act, int a, int b) {
   float r = h / 2, pk = press_hv(x, y, w, h), sc = 1 - 0.06f * pk + 0.06f * phHv; gfx_scale_push(sc, sc, x + w / 2, y + r);
-  if (lit) lglass_accent(x, y, w, h, r, 1); else { ph_glass(x, y, w, h, r, RGBA(16, 14, 22, 92)); gfx_ring(x, y, w, h, r, 1, WHITE_A(34)); }
+  if (lit) lglass_accent(x, y, w, h, r, 1); else { ph_glass(x, y, w, h, r, RGBA(30, 30, 32, 92)); gfx_ring(x, y, w, h, r, 1, WHITE_A(34)); }
   text_draw(label, x + w / 2, y + r - text_line_height(F_SMALL + 1) / 2.0f, F_SMALL + 1, 800, lit ? ACC_FG : TXT, 0, w - 24, ALIGN_CENTER); gfx_scale_pop();
   hit_act(x - 6, y - 6, w + 12, h + 12, act, a, b); }
 /* a round glass button with an icon (support, GitHub) */
 static void wn_round(float cx, float cy, float r, const char *ic, uint32_t tint, int a) { float pk = press_k(cx - r, cy - r, 2 * r, 2 * r), sc = 1 - 0.08f * pk;
-  gfx_scale_push(sc, sc, cx, cy); ph_glass(cx - r, cy - r, 2 * r, 2 * r, r, RGBA(16, 14, 22, 92)); gfx_ring(cx - r, cy - r, 2 * r, 2 * r, r, 1, WHITE_A(34)); icon_draw(ic, cx - 17, cy - 17, 34, tint); gfx_scale_pop();
+  gfx_scale_push(sc, sc, cx, cy); ph_glass(cx - r, cy - r, 2 * r, 2 * r, r, RGBA(30, 30, 32, 92)); gfx_ring(cx - r, cy - r, 2 * r, 2 * r, r, 1, WHITE_A(34)); icon_draw(ic, cx - 17, cy - 17, 34, tint); gfx_scale_pop();
   hit_act(cx - r - 6, cy - r - 6, 2 * r + 12, 2 * r + 12, wn_url, a, 0); }
 /* What's new: its name and version, each change as an icon and two short lines, then Continue (support and GitHub
    as two round buttons beside it) */
@@ -346,7 +346,7 @@ static void wn_draw(float a) {
   gfx_offset_pop(); gfx_clip_pop(); wnV.max = (ry - ry0) - (lb - ry0); if (wnV.max < 0) wnV.max = 0; scroll_tick(&wnV); ph_drag(0, lt, SB_W, lb - lt, &wnV, 1);
   float bh = 76, by = fy + (FH - bh) / 2, r = bh / 2, bx = PAD; /* one row: Support (a heart and its word), GitHub, and Continue at the right, each as wide as its words */
   if (sup) { const char *l = T("Support"); float w = 28 + 32 + 12 + text_width(l, F_SMALL + 1, 700, 0) + 30, pk = press_k(bx, by, w, bh), sc = 1 - 0.06f * pk;
-    gfx_scale_push(sc, sc, bx + w / 2, by + r); ph_glass(bx, by, w, bh, r, RGBA(16, 14, 22, 92)); gfx_ring(bx, by, w, bh, r, 1, WHITE_A(34));
+    gfx_scale_push(sc, sc, bx + w / 2, by + r); ph_glass(bx, by, w, bh, r, RGBA(30, 30, 32, 92)); gfx_ring(bx, by, w, bh, r, 1, WHITE_A(34));
     icon_draw("ph_heart", bx + 28, by + r - 16, 32, RGB(0xff, 0x6b, 0x9a)); text_draw(l, bx + 28 + 32 + 12, by + r - text_line_height(F_SMALL + 1) / 2.0f, F_SMALL + 1, 700, TXT, 0, 0, ALIGN_START); gfx_scale_pop();
     hit_act(bx - 6, by - 6, w + 12, bh + 12, wn_url, 0, 0); bx += w + 14; }
   if (gh) wn_round(bx + r, by + r, r, "ph_star", RGB(0xff, 0xc8, 0x57), 1);
@@ -415,7 +415,7 @@ static void epd_draw(float a) { ph_fly_ready(&E.it);
   /* its colours: the show's own, from its poster (locked: not the page's, not the last title's) */
   /* its colours: the app's own as the setting says (the show's when the accent follows the title: it is scoped to it while up) */
   uint32_t pal[4] = { ACC | 0xff000000u, ACC2 | 0xff000000u, ACC3 | 0xff000000u, ACC_D | 0xff000000u };
-  uint32_t C0 = pal[0], C1 = pal[1], CD = pal[3], CF = (((C0 >> 16) & 255) * 0.299f + ((C0 >> 8) & 255) * 0.587f + (C0 & 255) * 0.114f) > 165 ? RGB(14, 12, 20) : WHITE_A(255);
+  uint32_t C0 = pal[0], C1 = pal[1], CD = pal[3], CF = (((C0 >> 16) & 255) * 0.299f + ((C0 >> 8) & 255) * 0.587f + (C0 & 255) * 0.114f) > 165 ? RGB(12, 12, 14) : WHITE_A(255);
   float h = hT.v, y = sheet_panel_bare(h, a); uint32_t sh0 = RGBA(20, 18, 28, 255); float cardH = h - INS_B + 10;
   gfx_shadow(12, y + 10, SB_W - 24, cardH, 44, 40, BLACK_A(120)); gfx_rrect(12, y, SB_W - 24, cardH, 44, sh0); /* one card: its own ground, the same rounded corners all round */
   /* the head: the show's picture in the sheet's own rounded top, fading into it, its logo over it */
@@ -439,7 +439,7 @@ static void epd_draw(float a) { ph_fly_ready(&E.it);
       gfx_rrect(x, sy, ws[q], sh, sh / 2, WHITE_A(14)); if (q == E.cur) { onX = x - x0; onW = ws[q]; } hit_act(x, sy, ws[q], sh, ep_season, q, 0); x += ws[q] + 10; }
     if (E.curW.v <= 0) { tween_set(&E.curX, onX); tween_set(&E.curW, onW); } tween_to(&E.curX, onX, 0.3f, EASE_WEB); tween_to(&E.curW, onW, 0.3f, EASE_WEB); tween_tick(&E.curX, phDt); tween_tick(&E.curW, phDt);
     gfx_rrect(x0 + E.curX.v, sy, E.curW.v, sh, sh / 2, WHITE_A(240));
-    x = x0; for (int q = 0; q < E.ns; q++) { float c = clampf(1 - fabsf((x - x0) - E.curX.v) / ws[q], 0, 1); text_draw(lab[q], x + ws[q] / 2, sy + sh / 2 - text_line_height(F_SMALL + 1) / 2.0f, F_SMALL + 1, 700, col_mix(WHITE_A(225), RGB(14, 12, 20), c), 0, 0, ALIGN_CENTER); x += ws[q] + 10; }
+    x = x0; for (int q = 0; q < E.ns; q++) { float c = clampf(1 - fabsf((x - x0) - E.curX.v) / ws[q], 0, 1); text_draw(lab[q], x + ws[q] / 2, sy + sh / 2 - text_line_height(F_SMALL + 1) / 2.0f, F_SMALL + 1, 700, col_mix(WHITE_A(225), RGB(12, 12, 14), c), 0, 0, ALIGN_CENTER); x += ws[q] + 10; }
     E.sv.max = x - x0 - 10 - cw; if (E.sv.max < 0) E.sv.max = 0; gfx_clip_pop(); cy += seasonsH; }
   /* the selection, said plainly: how many of the season are picked; one button for all (or none); "unwatched only" when some are watched */
   { float ry = cy + 6, bh2 = 52; char cnt[64], a1[12], a2[12]; snprintf(a1, sizeof a1, "%d", pickS); snprintf(a2, sizeof a2, "%d", freeS); snprintf(cnt, sizeof cnt, "%s", T2("{a} of {b} selected", "a", a1, "b", a2));

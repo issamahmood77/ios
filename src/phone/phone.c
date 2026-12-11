@@ -385,7 +385,7 @@ static void qp_draw(float cx, float cy) { tween_tick(&qpA, phDt); float k = qpA.
     static int ov = -1; if (over != ov && over >= 0) pplat_haptic_k(HK_TICK, 0.35f); ov = over; lastOver = over; wasDown = down; }
   float dy = qpPull * 0.85f; py += up ? -dy : dy; float sc = 0.35f + 0.65f * e; /* (from the button and back into it) */
   gfx_opacity_push(k * (1 - clampf(qpPull / 260, 0, 0.6f))); gfx_scale_push(sc, sc, cx, cy);
-  gfx_shadow(px, py + 10, pw, ph, 34, 40, BLACK_A(120)); lglass_old(px, py, pw, ph, 34, RGBA(16, 14, 22, 120));
+  gfx_shadow(px, py + 10, pw, ph, 34, 40, BLACK_A(120)); lglass_old(px, py, pw, ph, 34, RGBA(30, 30, 32, 120));
   /* the light: on the face under the finger, gliding there on a spring (the one watching when no finger) */
   { int act = 0; for (int i = 0; i < n; i++) if (!strcmp(profiles_at(i)->id, profiles_active())) act = i; float want = over >= 0 ? over : act;
     if (qpHl < 0) { qpHl = want; qpHlV = 0; } float dt = phDt > 0.05f ? 0.05f : phDt; for (int q = 0; q < 4; q++) { float h2 = dt / 4, acc = -420 * (qpHl - want) - 2 * sqrtf(420) * 0.85f * qpHlV; qpHlV += acc * h2; qpHl += qpHlV * h2; }
@@ -512,7 +512,7 @@ static void lglass_old(float x, float y, float w, float h, float r, uint32_t tin
 }
 /* a pill of the main bar's liquid glass at the top (a title's name, the Library's order button), its ring too */
 void ph_top_pill(float x, float y, float w, float h, float k, float press) {
-  if (k <= 0.01f || w <= 0) return; gfx_opacity_push(k); lglass_p(x, y, w, h, h / 2, RGBA(16, 14, 22, 92), press); gfx_ring(x, y, w, h, h / 2, 1, WHITE_A(44)); gfx_opacity_pop(); }
+  if (k <= 0.01f || w <= 0) return; gfx_opacity_push(k); lglass_p(x, y, w, h, h / 2, RGBA(30, 30, 32, 92), press); gfx_ring(x, y, w, h, h / 2, 1, WHITE_A(44)); gfx_opacity_pop(); }
 static char islName[160]; static const char *islIcon; static int islWantNow; /* the next title pill's words and sign when the Dynamic Island holds them; islWantNow: the island is wide this frame (the status bar gives way) */
 void ph_island_name(const char *name, const char *icon) { snprintf(islName, sizeof islName, "%s", name ? name : ""); islIcon = icon; }
 __attribute__((weak)) void pplat_status_hidden(int on) { (void)on; } /* (iOS: the clock and battery hidden while the island is wide) */
@@ -541,9 +541,9 @@ void ph_title_pill(float x, float y, float w, float h, float k) { uint32_t t = t
       if (tw > 0) text_draw(islName, cx + iw / 2 + S / 2, it + ih / 2 - text_line_height(fs) / 2.0f, fs, 700, WHITE_A(255), 0, slot, ALIGN_CENTER); gfx_opacity_pop(); }
     return; }
   if (!t) { float X = x - TITLE_PX, Y = y - TITLE_PY, W2 = w + 2 * TITLE_PX, H2 = h + 2 * TITLE_PY, R = rm > 0 ? fminf(H2 / 2, rm) : H2 / 2; if (k <= 0.01f) return;
-    gfx_opacity_push(k); lglass_p(X, Y, W2, H2, R, RGBA(16, 14, 22, 92), 0); gfx_ring(X, Y, W2, H2, R, 1, WHITE_A(44)); gfx_opacity_pop(); return; }
+    gfx_opacity_push(k); lglass_p(X, Y, W2, H2, R, RGBA(30, 30, 32, 92), 0); gfx_ring(X, Y, W2, H2, R, 1, WHITE_A(44)); gfx_opacity_pop(); return; }
   float X = x - TITLE_PX, Y = y - TITLE_PY, W2 = w + 2 * TITLE_PX, H2 = h + 2 * TITLE_PY; if (k <= 0.01f) return; /* (the title's own colour in the bar's glass: the pill carries its poster) */
-  titleTint2 = 0; gfx_opacity_push(k); lglass_p(X, Y, W2, H2, H2 / 2, RGBA(16, 14, 22, 92), 0); /* (the bar's liquid glass, bending what is under it; its colour laid in it, deeper at the foot) */
+  titleTint2 = 0; gfx_opacity_push(k); lglass_p(X, Y, W2, H2, H2 / 2, RGBA(30, 30, 32, 92), 0); /* (the bar's liquid glass, bending what is under it; its colour laid in it, deeper at the foot) */
   gfx_rrect_v(X, Y, W2, H2, H2 / 2, col_alpha(t | 0xff000000u, 0.30f), col_alpha(t | 0xff000000u, 0.50f)); gfx_rrect_v(X, Y, W2, H2 * 0.55f, H2 / 2, WHITE_A(30), WHITE_A(0)); gfx_ring(X, Y, W2, H2, H2 / 2, 1, col_alpha(col_mix(t | 0xff000000u, WHITE_A(255), 0.55f), 0.55f)); gfx_opacity_pop(); } /* (the bar's liquid glass, a single tint of the title's colour in it) */
 /* the glass from a picture of the whole screen (the player's film, copied small): blurred once, then each panel shows
    its part (ph_glass) until the next one */
@@ -626,7 +626,7 @@ int ph_glass_full(void) { return glassOk == 1 && glassTop < 0.5f && glassH > SB_
 static void circle_btn(float cx, float cy, float r, const char *icon, uint32_t tint, int lit, HitFn act) {
   static Elx E[8]; static int ne, rr; static float ex0[8]; int ei = -1; for (int i = 0; i < ne; i++) if (ex0[i] == cx) ei = i; if (ei < 0) { ei = ne < 8 ? ne++ : rr++ % 8; ex0[ei] = cx; memset(&E[ei], 0, sizeof E[ei]); } /* (each button's own, by where it is; turned or resized many times: the oldest place taken over, never one shared by two) */
   float pk = press_k(cx - r, cy - r, 2 * r, 2 * r); elastic(&E[ei], cx - r, cy - r, 2 * r, 2 * r, pk > 0.5f); el_push(&E[ei], cx, cy);
-  lglass_p(cx - r, cy - r, 2 * r, 2 * r, r, lit ? col_alpha(ACC, 0.75f) : RGBA(16, 14, 22, 92), pk); if (lit) gfx_circle(cx, cy, r - 3, col_alpha(ACC, 0.45f));
+  lglass_p(cx - r, cy - r, 2 * r, 2 * r, r, lit ? col_alpha(ACC, 0.75f) : RGBA(30, 30, 32, 92), pk); if (lit) gfx_circle(cx, cy, r - 3, col_alpha(ACC, 0.45f));
   soft_shadow(cx - 26, cy - 26, 52, 52); icon_draw(icon, cx - 26, cy - 26, 52, tint); el_pop(); hit_act(cx - r, cy - r, 2 * r, 2 * r, act, 0, 0);
 }
 /* one row of choices: slot 0 the page's own (pressable, scrollable), 1 the page swiped in, 2 a row going away; moved
@@ -645,7 +645,7 @@ static void cx_draw(CxRow *C, int slot, float xoff, float k, int live) {
   float scrollOff = beside || tot >= SB_W - 36 ? S->pos : 0; /* (the row's own scroll: the chosen one's spring lives in the row's content, so it rides a swipe exactly) */
   float x = (beside ? PAD - S->pos : tot < SB_W - 36 ? (SB_W - tot + 10) / 2 : 18 - S->pos) + xoff; gfx_opacity_push(k); int clip = beside && over > 0; if (clip) gfx_clip_push(PAD - 14 + xoff, ry - 40, vw + 14, h + 80); /* (more than fit beside the bar: they scroll in their own strip) */
   float cxs[8], cws[8]; int sel = -1; for (int i = 0; i < C->n; i++) { cws[i] = (text_width(C->l[i], fpx, 700, 0) + 56 * cs) * C->ap[i]; cxs[i] = x; x += cws[i] + 10 * C->ap[i]; if (C->on[i]) sel = i; }
-  static Elx CE[3][8]; for (int i = 0; i < C->n; i++) { float pk = live ? press_k(cxs[i], ry, cws[i], h) : 0; elastic(&CE[slot][i], cxs[i], ry, cws[i], h, pk > 0.5f); el_push(&CE[slot][i], cxs[i] + cws[i] / 2, ry + h / 2); float a = C->ap[i]; if (a < 0.999f) { if (a < 0.01f) { el_pop(); continue; } float fw = cws[i] / a; gfx_opacity_push(a); gfx_scale_push(a, a, cxs[i] + cws[i] / 2, ry + h / 2); lglass_p(cxs[i] + cws[i] / 2 - fw / 2, ry, fw, h, h / 2, RGBA(16, 14, 22, 92), pk); gfx_scale_pop(); gfx_opacity_pop(); } else lglass_p(cxs[i], ry, cws[i], h, h / 2, RGBA(16, 14, 22, 92), pk); el_pop(); } /* (coming or going: the whole chip grows or shrinks in its place) */
+  static Elx CE[3][8]; for (int i = 0; i < C->n; i++) { float pk = live ? press_k(cxs[i], ry, cws[i], h) : 0; elastic(&CE[slot][i], cxs[i], ry, cws[i], h, pk > 0.5f); el_push(&CE[slot][i], cxs[i] + cws[i] / 2, ry + h / 2); float a = C->ap[i]; if (a < 0.999f) { if (a < 0.01f) { el_pop(); continue; } float fw = cws[i] / a; gfx_opacity_push(a); gfx_scale_push(a, a, cxs[i] + cws[i] / 2, ry + h / 2); lglass_p(cxs[i] + cws[i] / 2 - fw / 2, ry, fw, h, h / 2, RGBA(30, 30, 32, 92), pk); gfx_scale_pop(); gfx_opacity_pop(); } else lglass_p(cxs[i], ry, cws[i], h, h / 2, RGBA(30, 30, 32, 92), pk); el_pop(); } /* (coming or going: the whole chip grows or shrinks in its place) */
   /* the chosen one: on a spring, in the row's own frame (so a row moving across carries it exactly) */
   static float sx0[3], sv[3], sw0[3]; static int seenS[3]; float tx = sel >= 0 ? cxs[sel] - xoff + scrollOff : 0, tw = sel >= 0 ? cws[sel] : 0;
   if (sel >= 0) { if (!seenS[slot] || !live) { sx0[slot] = tx; sv[slot] = 0; sw0[slot] = tw; seenS[slot] = 1; }
@@ -657,7 +657,7 @@ static void cx_draw(CxRow *C, int slot, float xoff, float k, int live) {
   for (int i = 0; i < C->n; i++) { float mid = cxs[i] + cws[i] / 2; int under = sel >= 0 && mid > sx0[slot] - scrollOff + xoff && mid < sx0[slot] - scrollOff + xoff + sw0[slot]; /* (the chosen light where it is drawn: the row's scroll taken off) */
     float a = C->ap[i]; if (a < 0.01f) continue; if (a < 0.999f) { gfx_opacity_push(a); gfx_scale_push(a, a, mid, ry + h / 2); }
     if (!under) { float tw2 = text_width(C->l[i], fpx, 700, 0); soft_shadow(mid - tw2 / 2, ry + h / 2 - 16, tw2, 32); }
-    text_draw(C->l[i], mid, ry + h / 2 - text_line_height(fpx) / 2.0f, fpx, 700, under ? RGB(14, 12, 20) : WHITE_A(240), 0, 0, ALIGN_CENTER);
+    text_draw(C->l[i], mid, ry + h / 2 - text_line_height(fpx) / 2.0f, fpx, 700, under ? RGB(12, 12, 14) : WHITE_A(240), 0, 0, ALIGN_CENTER);
     if (a < 0.999f) { gfx_scale_pop(); gfx_opacity_pop(); }
     if (live && k > 0.5f && (!clip || (cxs[i] + cws[i] > PAD && cxs[i] < PAD + vw))) hit_act(cxs[i], ry, cws[i], h, C->act, i, 0); }
   if (clip) gfx_clip_pop(); gfx_opacity_pop(); }
@@ -760,7 +760,7 @@ static void bar_draw_in(void) {
   float mX = barX, mW = barW; if (tb) { mW = fmaxf(barW, 4 * tabW + 12); mX = SB_W / 2 - mW / 2; } /* (a tablet: the mini player as wide as the tab bar over it, sideways it was narrower) */
   cast_mini_place(mX, miniY, mW, 106); float fk = cast_mini_fly_k(); if (fk >= 0) cast_mini_fly(0, 0, 0); /* (the remote shrinking into it: drawn where it lands) */
   if (miniT.v > 0.01f) { float k = fk >= 0 ? clampf((fk - 0.7f) / 0.3f, 0, 1) : miniT.v, h = 106, my = fk >= 0 ? miniY : miniY + (1 - k) * (tb ? -60 : 60), pk = press_k(mX, my, mW - 170, h), s = 1 - 0.03f * pk; /* (pressed on its picture or name: it gives a little; on a button: only the button) */ /* the cast mini player: comes up over the bar, a tap opens the remote */
-    gfx_opacity_push(k); gfx_scale_push(s, s, barX + barW / 2, my + h / 2); lglass_p(barX, my, barW, h, 34, RGBA(16, 14, 22, 92), pk); cast_mini_content(barX, my, barW, h); gfx_ring(barX, my, barW, h, 34, 1, WHITE_A(44)); gfx_scale_pop(); gfx_opacity_pop(); } /* (its outline over its picture too) */
+    gfx_opacity_push(k); gfx_scale_push(s, s, barX + barW / 2, my + h / 2); lglass_p(barX, my, barW, h, 34, RGBA(30, 30, 32, 92), pk); cast_mini_content(barX, my, barW, h); gfx_ring(barX, my, barW, h, 34, 1, WHITE_A(44)); gfx_scale_pop(); gfx_opacity_pop(); } /* (its outline over its picture too) */
   if (ph_dl_active()) { float dx = SLOT(3) + 22, dy = cy - 26; if (tb && tabLbl) { float lw = text_width(T("Downloads"), TAB_F, 700, 0); dx = tabLbl == 2 ? SLOT(3) - (50 + lw) / 2 + 36 : SLOT(3) + lw / 2 + 12; dy = cy - 18; } gfx_circle(dx, dy, 9, ACC2 | 0xff000000u); } /* downloading: a dot on its place (a tablet: on its sign, or after its name) */
   /* left: the profile, or Back on an inner page */
   { /* the left button: Profile on the tabs, Back inside; swiping back to a tab, one turns into the other under the finger */
@@ -789,7 +789,7 @@ static void bar_draw_in(void) {
   float swq = (float)((app_now() - flyPulse) / 0.55), sw = swq >= 0 && swq < 1 ? sinf(swq * (float)M_PI * 1.6f) * expf(-swq * 3.2f) : 0; float swx = SLOT(flySlot);
   int swOn = fabsf(sw) > 0.002f && flySlot >= 1 && flySlot <= 3; if (swOn) gfx_scale_push(1 + 0.045f * sw, 1 + 0.10f * sw, swx, cy);
   { static float bl; float want = fmaxf(0.5f * tpk * (1 - tHold), 0.22f * tHold), kk = clampf(phDt * (want > bl ? 12 : 5), 0, 1); bl += (want - bl) * kk; /* (the bar's light: a tap's a moment, a hold's softer and kept while the finger slides along it, eased out after) */
-    lglass_p(px, cy - r, pw, ph, r, RGBA(16, 14, 22, 92), bl); }
+    lglass_p(px, cy - r, pw, ph, r, RGBA(30, 30, 32, 92), bl); }
   if (swOn && sw > 0) { gfx_clip_push(px, cy - r, pw, ph); float gr = r * (0.6f + 1.6f * swq); gfx_glow_round(swx - gr, cy - gr, 2 * gr, 2 * gr, col_alpha(ACC2 | 0xff000000u, 0.32f * sw), px, cy - r, pw, ph, r); gfx_clip_pop(); } /* its light spreading inside the pill */
   float w = SLOT(2) - SLOT(1); int tab = pill_at();
   /* a page being swiped back to one of the places (Settings opened from Downloads, a page swiped away): the drop comes

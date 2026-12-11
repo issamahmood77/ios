@@ -614,7 +614,7 @@ void cast_pump(void) {
 static int rmMorph; /* the remote pulled down while a title plays: it shrinks toward the mini player with the finger (its own glass drawn there) */
 static float gsW = -1, gsX = 12, gsPW; /* the panel's width when it hugs what is on it (the remote sideways), else the whole sheet; where it was drawn */
 static float glass_sheet(float h, float a) { float y = sheet_panel_bare(h, a), m = 12, ch = h - INS_B + 10, pw = gsW > 0 ? fminf(gsW, SB_W - 2 * m) : SB_W - 2 * m, px = (SB_W - pw) / 2; gsX = px; gsPW = pw; if (rmMorph) return y;
-  extern void ph_liquid_sheet(float x, float y, float w, float h, float r, int moving); ph_liquid_sheet(px, y, pw, ch, 46, a < 0.999f); gfx_rrect(px, y, pw, ch, 46, RGBA(14, 12, 20, 165)); gfx_ring(px, y, pw, ch, 46, 1, WHITE_A(30));
+  extern void ph_liquid_sheet(float x, float y, float w, float h, float r, int moving); ph_liquid_sheet(px, y, pw, ch, 46, a < 0.999f); gfx_rrect(px, y, pw, ch, 46, RGBA(12, 12, 14, 165)); gfx_ring(px, y, pw, ch, 46, 1, WHITE_A(30));
   if (!ph_tablet()) gfx_rrect(SB_W / 2 - 34, y + 14, 68, 6, 3, WHITE_A(70)); return y; } /* (its handle: a phone's; a tablet's card or popover has none) */
 /* ---- the sheet: the TVs (cards in the app's own look, each line crossfading as it changes); pairing: the code ---- */
 static void tv_act(int i, int b) { (void)b; pthread_mutex_lock(&mu); int st = i < ntv ? tvs[i].state : 0; pthread_mutex_unlock(&mu);
@@ -701,7 +701,7 @@ static void sh_draw(float a) {
     float rx = PAD, rw = cw, rr = 26, pk = press_hv(rx, ry, rw, rowH), sk = 1 - 0.02f * pk + 0.02f * phHv; gfx_scale_push(sk, sk, rx + rw / 2, ry + rowH / 2); /* a TV: a slim card, its sign in a disc, its name and make, what it is doing on the right */
     static Tween lit[16]; tween_to(&lit[i], on ? 1 : 0, 0.3f, EASE_WEB); tween_tick(&lit[i], phDt); float lk = lit[i].v; /* (connected: it lights, smoothly) */
     gfx_rrect(rx, ry, rw, rowH, rr, col_mix(WHITE_A(off ? 6 : 10 + (int)(16 * pk)), WHITE_A(24), lk)); gfx_ring(rx, ry, rw, rowH, rr, 1, col_mix(WHITE_A(18), WHITE_A(60), lk));
-    float dc = 52, dx = rx + 18, dcy = ry + rowH / 2; gfx_circle(dx + dc / 2, dcy, dc / 2, col_mix(WHITE_A(12), WHITE_A(235), lk)); icon_draw(on ? "ph_cast_on" : "ph_tv", dx + dc / 2 - 14, dcy - 14, 28, col_mix(WHITE_A(off ? 110 : 230), RGB(14, 12, 20), lk));
+    float dc = 52, dx = rx + 18, dcy = ry + rowH / 2; gfx_circle(dx + dc / 2, dcy, dc / 2, col_mix(WHITE_A(12), WHITE_A(235), lk)); icon_draw(on ? "ph_cast_on" : "ph_tv", dx + dc / 2 - 14, dcy - 14, 28, col_mix(WHITE_A(off ? 110 : 230), RGB(12, 12, 14), lk));
     const char *mk = t->kind == K_LG ? "LG" : t->kind == K_SAMSUNG ? "Samsung" : t->kind == K_ANDROID ? "Android TV" : "";
     float tx = dx + dc + 16, tw = rw - (tx - rx) - (on ? 170 : 64), l1 = text_line_height(F_BODY - 2), l2 = mk[0] ? text_line_height(F_TINY) + 2 : 0, ty = dcy - (l1 + l2) / 2;
     text_draw(t->name, tx, ty, F_BODY - 2, 700, off ? TXT2 : TXT, 0, tw, ALIGN_START); if (mk[0]) text_draw(mk, tx, ty + l1 + 2, F_TINY, 600, TXT3, 0, tw, ALIGN_START);
@@ -788,7 +788,7 @@ static void rm_style(float y, float hAll) { float x = PAD, w = SB_W - 2 * PAD, h
         for (int d = 0; d < 4 && bo == 0; d++) { static const float ox[4] = { -1.5f, 1.5f, 0, 0 }, oy[4] = { 0, 0, -1.5f, 1.5f }; text_draw("Aa", cx + ox[d], cy - text_line_height(24) / 2.0f + oy[d], 24, 700, oc, 0, 0, ALIGN_CENTER); }
         text_draw("Aa", cx, cy - text_line_height(24) / 2.0f, 24, 700, tc, 0, 0, ALIGN_CENTER); if (on) gfx_ring(bx - 5, by - 5, bw2 + 10, bh2 + 10, 16, 3, WHITE_A(235)); }
       else if (r == 5) { float bw2 = fminf(cw2 - 10, 72), bh2 = 54, bx = cx - bw2 / 2, by = cy - bh2 / 2, f = (float)atof(v) / 25.0f; gfx_rrect(bx, by, bw2, bh2, 10, on ? col_alpha(ACC, 0.4f) : WHITE_A(12)); gfx_rrect(bx + 12, by + bh2 - 10 - (bh2 - 22) * f, bw2 - 24, 4, 2, WHITE_A(on ? 255 : 170)); if (on) gfx_ring(bx - 4, by - 4, bw2 + 8, bh2 + 8, 13, 2.5f, WHITE_A(235)); } /* (how high: a line at that height in a little screen) */
-      else { const char *lb = i ? T("Plain") : T("Styled"); float bw2 = fminf(cw2 - 16, 170), bh2 = 54; gfx_rrect(cx - bw2 / 2, cy - bh2 / 2, bw2, bh2, bh2 / 2, on ? WHITE_A(240) : WHITE_A(14)); text_draw(lb, cx, cy - text_line_height(F_SMALL - 1) / 2.0f, F_SMALL - 1, 700, on ? RGB(14, 12, 20) : TXT2, 0, bw2 - 16, ALIGN_CENTER); }
+      else { const char *lb = i ? T("Plain") : T("Styled"); float bw2 = fminf(cw2 - 16, 170), bh2 = 54; gfx_rrect(cx - bw2 / 2, cy - bh2 / 2, bw2, bh2, bh2 / 2, on ? WHITE_A(240) : WHITE_A(14)); text_draw(lb, cx, cy - text_line_height(F_SMALL - 1) / 2.0f, F_SMALL - 1, 700, on ? RGB(12, 12, 14) : TXT2, 0, bw2 - 16, ALIGN_CENTER); }
       gfx_scale_pop(); hit_act(cx - cw2 / 2, y, cw2, h, sy_pick, r, i); }
     if (off) { gfx_opacity_pop(); hit_trim(h0); } y += h + 8; }
   rmSyS.max = (y + rmSyS.pos) - bot + 20; if (rmSyS.max < 0) rmSyS.max = 0; gfx_clip_pop(); }
@@ -815,7 +815,7 @@ static void rm_tracks(int kind, float y, float h) { float cw = SB_W - 2 * PAD; i
     const char *lb2[3] = { T("Subtitles"), T("Audio"), T("Style") }; float sw = fminf(cw - 2 * r - 24, 560), sh = 56, sx = PAD + 2 * r + 24 + (cw - 2 * r - 24 - sw) / 2, sy = cy - sh / 2, hw = sw / 3;
     static Tween segT; tween_to(&segT, kind - 1, 0.26f, EASE_WEB); tween_tick(&segT, phDt);
     gfx_rrect(sx, sy, sw, sh, sh / 2, WHITE_A(12)); gfx_rrect(sx + 4 + segT.v * hw, sy + 4, hw - 8, sh - 8, (sh - 8) / 2, WHITE_A(240));
-    for (int k = 0; k < 3; k++) { float k2 = fmaxf(0, 1 - fabsf(segT.v - k)); text_draw(lb2[k], sx + hw * k + hw / 2, cy - text_line_height(F_SMALL) / 2.0f, F_SMALL, 750, col_mix(TXT2, RGB(14, 12, 20), k2), 0, hw - 16, ALIGN_CENTER); hit_act(sx + hw * k, sy, hw, sh, rm_view, k + 1, 0); } }
+    for (int k = 0; k < 3; k++) { float k2 = fmaxf(0, 1 - fabsf(segT.v - k)); text_draw(lb2[k], sx + hw * k + hw / 2, cy - text_line_height(F_SMALL) / 2.0f, F_SMALL, 750, col_mix(TXT2, RGB(12, 12, 14), k2), 0, hw - 16, ALIGN_CENTER); hit_act(sx + hw * k, sy, hw, sh, rm_view, k + 1, 0); } }
   { static int lastK = -1; static Tween kA; if (kind != lastK) { if (lastK >= 0) { tween_set(&kA, 0); tween_to(&kA, 1, 0.24f, EASE_WEB); } else tween_set(&kA, 1); lastK = kind; } tween_tick(&kA, phDt); /* another tab: its content fades in, never swapped in one frame */
     if (kind == 3) { gfx_opacity_push(kA.v); gfx_offset_push(0, 12 * (1 - kA.v)); rm_style(y + 100, h - 100); gfx_offset_pop(); gfx_opacity_pop(); return; }
     if (kind == 4) { rm_channels(y, h); return; }
@@ -844,7 +844,7 @@ static void rm_tracks_body(int kind, float y, float h) { float cw = SB_W - 2 * P
     for (int q = 0; q < nk; q++) { int here = onK[0] && !strcmp(keys[q], onK); /* (a dot: the tray of the one on) */
       int pr = ph_pressed(cx, cy0, wds[q], chH); if (!(gLitW > 0 && fabsf(gLitX - cx) < 1 && fabsf(gLitW - wds[q]) < 1)) gfx_rrect(cx, cy0, wds[q], chH, chH / 2, WHITE_A(pr ? 30 : 12));
       float ov = 0; if (gLitW > 0) { float a0 = fmaxf(cx, gLitX), a1 = fminf(cx + wds[q], gLitX + gLitW); ov = clampf((a1 - a0) / wds[q], 0, 1); } /* (how much of the white pill is over it: its words dark as much) */
-      float tx0 = cx + wds[q] / 2 - (here ? 8 : 0); text_draw(lbs[q], tx0, cy0 + chH / 2 - text_line_height(F_SMALL - 1) / 2.0f, F_SMALL - 1, 700, col_mix(TXT2, RGB(14, 12, 20), ov), 0, 0, ALIGN_CENTER);
+      float tx0 = cx + wds[q] / 2 - (here ? 8 : 0); text_draw(lbs[q], tx0, cy0 + chH / 2 - text_line_height(F_SMALL - 1) / 2.0f, F_SMALL - 1, 700, col_mix(TXT2, RGB(12, 12, 14), ov), 0, 0, ALIGN_CENTER);
       if (here) gfx_circle(cx + wds[q] - 22, cy0 + chH / 2, 5, ACC2 | 0xff000000u);
       hit_act(cx, cy0, wds[q], chH, rm_lang_pick, q, 0); cx += wds[q] + gap; }
     gfx_clip_pop(); top += chH + 26;
@@ -887,7 +887,7 @@ static void fmt_t(double s, char *o, size_t c) { int t = (int)(s + 0.5); if (t >
 static void rm_meta_cb(cJSON *m, void *ud) { (void)m; (void)ud; }
 static void rm_btn(float cx, float cy, float r, const char *icon, float isz, int solid, HitFn fn, int arg) { float pk = press_k(cx - r, cy - r, 2 * r, 2 * r), k = 1 - 0.07f * pk; gfx_scale_push(k, k, cx, cy);
   if (solid) { gfx_shadow(cx - r, cy - r + 8, 2 * r, 2 * r, r, 26, BLACK_A(90)); gfx_circle(cx, cy, r, WHITE_A(248)); } else { gfx_circle(cx, cy, r, WHITE_A(14 + (int)(24 * pk))); gfx_ring(cx - r, cy - r, 2 * r, 2 * r, r, 1, WHITE_A(26)); }
-  if (icon) icon_draw(icon, cx - isz / 2, cy - isz / 2, isz, solid ? RGB(14, 12, 20) : WHITE_A(235)); gfx_scale_pop(); if (fn) hit_act(cx - r - 6, cy - r - 6, 2 * r + 12, 2 * r + 12, fn, arg, 0); }
+  if (icon) icon_draw(icon, cx - isz / 2, cy - isz / 2, isz, solid ? RGB(12, 12, 14) : WHITE_A(235)); gfx_scale_pop(); if (fn) hit_act(cx - r - 6, cy - r - 6, 2 * r + 12, 2 * r + 12, fn, arg, 0); }
 /* the remote, sized to what it holds (at most 88 % of the screen, gliding as that changes):
    playing: the TV's name and Disconnect, the picture with its logo, the bar, then one row: subtitles and audio, 10 s
    back, play/pause, 10 s on, stop. Nothing playing (stopped here or with the TV's remote, or ended): the TV's name on
@@ -1036,7 +1036,7 @@ static void fly_draw(float x, float y, float h) { if (!FLY.on) return; float k =
 /* the panel and its picture e of the way (0..1) from where the remote let them go to the mini player's place */
 static void morph_draw(float e, float x, float y, float h) { morph_panel(e, x, y, h); morph_art(e, x, y, h); }
 static void morph_panel(float e, float x, float y, float h) { float pa = rmMorph ? 1 : e < 0.7f ? 1 : 1 - (e - 0.7f) / 0.3f, /* (held all the way while pulled, never the picture alone over the page; going in, it hands over to the mini player as that one comes up: the same shape, the same place) */ px = FLY.sx + (x - FLY.sx) * e, py = FLY.sy + (y - FLY.sy) * e, pw = FLY.sw + (flyTw - FLY.sw) * e, ph = FLY.sh + (h - FLY.sh) * e, pr = 46 + (34 - 46) * e; /* the panel: the remote's own glass, from its place and size to the mini player's, handing over to the mini player's at the end */
-  extern void ph_glass_grab_liquid(void); extern void ph_liquid_bubble(float x, float y, float w, float h, float r, float press); gfx_opacity_push(pa); { extern void ph_liquid_sheet(float x, float y, float w, float h, float r, int moving); ph_liquid_sheet(px, py, pw, ph, pr, pa < 0.999f); } gfx_rrect(px, py, pw, ph, pr, RGBA(14, 12, 20, 165)); gfx_ring(px, py, pw, ph, pr, 1, WHITE_A(30)); gfx_opacity_pop(); }
+  extern void ph_glass_grab_liquid(void); extern void ph_liquid_bubble(float x, float y, float w, float h, float r, float press); gfx_opacity_push(pa); { extern void ph_liquid_sheet(float x, float y, float w, float h, float r, int moving); ph_liquid_sheet(px, py, pw, ph, pr, pa < 0.999f); } gfx_rrect(px, py, pw, ph, pr, RGBA(12, 12, 14, 165)); gfx_ring(px, py, pw, ph, pr, 1, WHITE_A(30)); gfx_opacity_pop(); }
 static void morph_art(float e, float x, float y, float h) { /* its picture: from the remote's to the mini player's, straight on its right at the end as the mini player's is */
   float tw = h * 16 / 9, fx = FLY.x + (x - FLY.x) * e, fy = FLY.y + (y - FLY.y) * e, fw = FLY.w + (tw - FLY.w) * e, fh = FLY.h + (h - FLY.h) * e, r = 30 + 4 * e;
   const cJSON *mt = castId[0] ? sb_meta_cached(castType, castId) : NULL; const char *bg = js_str(mt, "background", js_str(mt, "poster", "")); GLuint t = bg[0] ? img_get_shaped(bg, (int)FLY.w, (int)FLY.h, 30, 1) : 0; if (!t && bg[0]) t = img_get_shaped(bg, (int)(tw + 34), (int)h, 34, 1);

@@ -115,7 +115,7 @@ int button(float x, float y, float w, float h, const char *icon, const char *lab
   else if (kind == 2) gfx_rrect(x, y, w, h, r, pr ? WHITE_A(215) : WHITE_A(245));
   else if (kind == 3) { if (pr) gfx_rrect(x, y, w, h, r, WHITE_A(14)); }
   else glass_rrect(x, y, w, h, r, pr ? RGBA(60, 56, 72, 230) : RGBA(46, 42, 58, 220), 0.14f, 0.02f, 0.5f);
-  uint32_t fg = kind == 1 ? ACC_FG : kind == 2 ? RGB(14, 12, 20) : WHITE_A(240);
+  uint32_t fg = kind == 1 ? ACC_FG : kind == 2 ? RGB(12, 12, 14) : WHITE_A(240);
   float tw = label && *label ? text_width(label, F_BODY, 700, 0) : 0, iw = icon ? 36 : 0, g = icon && tw ? 12 : 0, cx = x + w / 2 - (iw + g + tw) / 2;
   if (icon) icon_draw(icon, cx, y + h / 2 - 18, 36, fg);
   if (tw) text_draw(label, cx + iw + g, y + h / 2 - text_line_height(F_BODY) / 2.0f, F_BODY, 700, fg, 0, w - 20, ALIGN_LEFT);
@@ -127,7 +127,7 @@ int button(float x, float y, float w, float h, const char *icon, const char *lab
 float chip(float x, float y, const char *label, int on, HitFn act, int a, int b) {
   float h = 56, w = text_width(label, F_SMALL + 1, 700, 0) + 44; float pk = press_k(x, y, w, h), hv = ph_hover(x, y, w, h); int pr = pk > 0.3f;
   if (on) gfx_rrect(x, y, w, h, h / 2, WHITE_A(240)); else { gfx_rrect(x, y, w, h, h / 2, pr ? WHITE_A(40) : WHITE_A(18 + (int)(16 * hv))); gfx_ring(x, y, w, h, h / 2, 1, WHITE_A(40 + (int)(30 * hv))); }
-  text_draw(label, x + w / 2, y + h / 2 - text_line_height(F_SMALL + 1) / 2.0f, F_SMALL + 1, 700, on ? RGB(14, 12, 20) : WHITE_A(230), 0, 0, ALIGN_CENTER);
+  text_draw(label, x + w / 2, y + h / 2 - text_line_height(F_SMALL + 1) / 2.0f, F_SMALL + 1, 700, on ? RGB(12, 12, 14) : WHITE_A(230), 0, 0, ALIGN_CENTER);
   if (act) hit_act(x, y, w, h, act, a, b); return w;
 }
 
@@ -217,7 +217,7 @@ int ted_field(TEd *e, float x, float y, float w, float h, int px, int weight, ui
       if (mx < 16) mx = 16; if (mx + mw > SB_W - 16) mx = SB_W - 16 - mw;
       float k = ease_apply(EASE_OUT, (float)(app_now() - e->movedAt) / 0.18f); gfx_opacity_push(clampf(k * 1.2f, 0, 1)); gfx_scale_push(0.94f + 0.06f * k, 0.94f + 0.06f * k, mx + mw / 2, my + mh / 2);
       extern void ph_glass_grab_liquid(void); extern void ph_liquid_bubble(float x, float y, float w, float h, float r, float press); gfx_scale_pop(); ph_glass_grab_liquid(); gfx_scale_push(0.94f + 0.06f * k, 0.94f + 0.06f * k, mx + mw / 2, my + mh / 2); /* the page under it, for the bar's liquid glass */
-      ph_liquid_bubble(mx, my, mw, mh, mh / 2, 0); gfx_rrect(mx, my, mw, mh, mh / 2, RGBA(14, 12, 20, 70)); /* (a touch darker: its words read over any page) */
+      ph_liquid_bubble(mx, my, mw, mh, mh / 2, 0); gfx_rrect(mx, my, mw, mh, mh / 2, RGBA(12, 12, 14, 70)); /* (a touch darker: its words read over any page) */
       float ix = mx; for (int i = 0; i < n; i++) { int pr = press_hv(ix, my, ws[i], mh) > 0.3f; if (pr) gfx_rrect(ix + 4, my + 4, ws[i] - 8, mh - 8, (mh - 8) / 2, WHITE_A(22));
         text_draw(lb[i], ix + ws[i] / 2, my + mh / 2 - text_line_height(F_SMALL) / 2.0f, F_SMALL, 650, WHITE_A(240), 0, 0, ALIGN_CENTER);
         if (i) gfx_rect(ix, my + 20, 1, mh - 40, WHITE_A(30)); hit_act(ix, my, ws[i], mh, ted_menu_act, slot, id[i]); ix += ws[i]; }

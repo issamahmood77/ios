@@ -222,8 +222,14 @@ int text_init(const char *assetDir, float surfaceScale) {
   { snprintf(p, sizeof p, "%s/flags", assetDir); DIR *fd = opendir(p); struct dirent *fe; int nf = 0; /* #114: which flags this build carries (none: the tags, as before) */
     if (fd) { while ((fe = readdir(fd))) { const char *nm = fe->d_name; if (nm[0] >= 'A' && nm[0] <= 'Z' && nm[1] >= 'A' && nm[1] <= 'Z' && !strcmp(nm + 2, ".png")) { flagHas[nm[0] - 'A'][nm[1] - 'A'] = 1; nf++; } } closedir(fd); }
     fprintf(stderr, "[text] %d flag pictures\n", nf); }
-  snprintf(p, sizeof p, "%s/fonts/InterVariable.ttf", assetDir); fontLen[0] = read_file(p, &fontData[0]);
-  snprintf(p, sizeof p, "%s/fonts/Cairo.ttf", assetDir); fontLen[FAM_ARABIC] = read_file(p, &fontData[FAM_ARABIC]); /* the Arabic face: Cairo, read better on a TV than Noto Sans Arabic */
+#ifdef SB_IOS
+  { /* the iPhone's own faces: SF Pro for the words, SF Arabic for Arabic (from the system, read where iOS keeps them) */
+    extern int pplat_sysfont_path(int arabic, char *out, size_t cap); char sp[1024];
+    if (pplat_sysfont_path(0, sp, sizeof sp) && (fontLen[0] = read_file(sp, &fontData[0])) > 0) fprintf(stderr, "[text] system face %s\n", sp); else { fontLen[0] = 0; fontData[0] = NULL; }
+    if (pplat_sysfont_path(1, sp, sizeof sp) && (fontLen[FAM_ARABIC] = read_file(sp, &fontData[FAM_ARABIC])) > 0) fprintf(stderr, "[text] system Arabic face %s\n", sp); else { fontLen[FAM_ARABIC] = 0; fontData[FAM_ARABIC] = NULL; } }
+#endif
+  if (fontLen[0] <= 0) { snprintf(p, sizeof p, "%s/fonts/InterVariable.ttf", assetDir); fontLen[0] = read_file(p, &fontData[0]); }
+  if (fontLen[FAM_ARABIC] <= 0) { snprintf(p, sizeof p, "%s/fonts/Cairo.ttf", assetDir); fontLen[FAM_ARABIC] = read_file(p, &fontData[FAM_ARABIC]); } /* the Arabic face: Cairo, read better on a TV than Noto Sans Arabic */
   snprintf(p, sizeof p, "%s/fonts/NotoSansArabic.ttf", assetDir); fontLen[FAM_ARABIC_FULL] = read_file(p, &fontData[FAM_ARABIC_FULL]); /* (what Cairo lacks: presentation forms some old subtitle files carry, Kurdish, Pashto, Sindhi letters) */
   if (!fontLen[0]) { fprintf(stderr, "[text] no font at %s\n", p); return 0; }
   if (!(mainSet.inter = font_get(FAM_LATIN, 400))) return 0;

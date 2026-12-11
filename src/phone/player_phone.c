@@ -240,7 +240,7 @@ static void delay_card(void) {
   tween_tick(&dlyA, phDt); float k = dlyA.v; if (k <= 0.01f) { dlyR.w = 0; return; }
   if (G.mode != 9 && dlyDY < 0) { dlyDY *= 0.75f; if (dlyDY > -0.5f) dlyDY = 0; } /* let go without swiping it away: it settles back */
   float w = 1180 < SB_W - 80 ? 1180 : SB_W - 80, h = 150, x = SB_W / 2 - w / 2, y = 26 - (1 - k) * 60 + dlyDY; dlyR = rect(x, y, w, h);
-  gfx_opacity_push(k * clampf(1 + dlyDY / 160, 0, 1)); gfx_shadow(x, y + 8, w, h, h / 2, 30, BLACK_A(110)); pglass(x, y, w, h, h / 2, RGBA(14, 12, 20, 120), RGBA(16, 14, 24, 165), 1, 0); phit(x, y, w, h, a_keep, 0, 0);
+  gfx_opacity_push(k * clampf(1 + dlyDY / 160, 0, 1)); gfx_shadow(x, y + 8, w, h, h / 2, 30, BLACK_A(110)); pglass(x, y, w, h, h / 2, RGBA(12, 12, 14, 120), RGBA(30, 30, 32, 165), 1, 0); phit(x, y, w, h, a_keep, 0, 0);
   double d = player_sub_delay(); char v[32]; if (d == 0) snprintf(v, sizeof v, "0.00 s"); else snprintf(v, sizeof v, "%s%.2f s", d > 0 ? "+" : "\xe2\x88\x92", fabs(d));
   float bw = 112, bh = 80, by = y + (h - bh) / 2, gap = 12; static const int S[4] = { -100, -25, 25, 100 }; static const char *L[4] = { "\xe2\x88\x92" "1 s", "\xe2\x88\x92" "0.25", "+0.25", "+1 s" };
   const char *rl = T("Reset"); float rw = text_width(rl, 26, 700, 0) + 52, right = x + w - 30 - 96 - 16 - rw - 24; /* the reset pill and the close button on the right */
@@ -281,7 +281,7 @@ static void pos_card(void) {
   float pct = player_sub_pos(), ly = SB_H - phone_subs_rest(pct, 0); int drag = G.mode == 21 && !posMode;
   if (posMode) { /* the size: its seven sizes across the bar, the subtitles below at the size chosen, its ✕ on the right */
     float w = 900 < SB_W - 80 ? 900 : SB_W - 80, h = 132, x = SB_W / 2 - w / 2, y = 26 - (1 - k) * 60; posR = rect(x, y, w, h);
-    gfx_opacity_push(k); gfx_shadow(x, y + 8, w, h, h / 2, 30, BLACK_A(110)); pglass(x, y, w, h, h / 2, RGBA(14, 12, 20, 120), RGBA(16, 14, 24, 165), 1, 0);
+    gfx_opacity_push(k); gfx_shadow(x, y + 8, w, h, h / 2, 30, BLACK_A(110)); pglass(x, y, w, h, h / 2, RGBA(12, 12, 14, 120), RGBA(30, 30, 32, 165), 1, 0);
     float cr = 44, cx = x + w - 22 - cr, cy = y + h / 2; posX = rect(cx - cr - 10, y, 2 * cr + 20, h); circle(cx, cy, cr, "ph_x", 0, NULL, 0);
     const char *cur = store_get("subtitleSize", "2"); float ax = x + 40, aw = cx - cr - 24 - ax, cw = aw / 7;
     for (int i = 0; i < 7; i++) { float sx = ax + cw * i + cw / 2; int on = !strcmp(cur, ST_SZ[i]), px = 24 + i * 7; szR[i] = rect(sx - cw / 2, y, cw, h);
@@ -291,7 +291,7 @@ static void pos_card(void) {
   gfx_opacity_push(k * (drag ? 0.9f : 0.4f)); for (float xx = SB_W * 0.18f; xx < SB_W * 0.82f; xx += 28) gfx_rect(xx, ly, 16, 2, WHITE_A(200)); gfx_opacity_pop(); /* where they rest, dashed */
   float w = 900 < SB_W - 80 ? 900 : SB_W - 80, h = 132, x = SB_W / 2 - w / 2, y = 26 - (1 - k) * 60; posR = rect(x, y, w, h);
   float pk = drag ? 1 : 0; static Tween dk; tween_to(&dk, pk, 0.18f, EASE_CSS_EASE); tween_tick(&dk, phDt);
-  gfx_opacity_push(k); gfx_shadow(x, y + 8, w, h, h / 2, 30, BLACK_A(110)); pglass(x, y, w, h, h / 2, RGBA(14, 12, 20, 120 + (int)(30 * dk.v)), RGBA(16, 14, 24, 165), 1, 0);
+  gfx_opacity_push(k); gfx_shadow(x, y + 8, w, h, h / 2, 30, BLACK_A(110)); pglass(x, y, w, h, h / 2, RGBA(12, 12, 14, 120 + (int)(30 * dk.v)), RGBA(30, 30, 32, 165), 1, 0);
   if (dk.v > 0.01f) gfx_ring(x, y, w, h, h / 2, 2, col_alpha(ACC2, 0.7f * dk.v));
   float cr = 44, cx = x + w - 22 - cr, cy = y + h / 2; posX = rect(cx - cr - 10, y, 2 * cr + 20, h); circle(cx, cy, cr, "ph_x", 0, NULL, 0); /* the close button on the right */
   char v[16]; snprintf(v, sizeof v, "%.0f%%", pct); text_draw(v, x + 44, cy - text_line_height(44) / 2.0f, 44, 800, WHITE_A(250), 0, 0, ALIGN_START); /* the percent, on the left */
@@ -363,7 +363,7 @@ static float col_draw(int c, float x, float y, float w, float lt) {
           else if (upBlur) spoil_picture(bg, sx, sy, tw, thh, 12); /* not out yet, no still: the show's backdrop blurred (as the TV) */
           else if (noStill || hid) { GLuint bt = bg[0] ? img_get_shaped(bg, (int)tw, (int)thh, 12, 1) : 0; if (!bt || !ph_picture(bt, sx, sy, tw, thh, 12, WHITE_A(hid ? 110 : 255))) ph_box(sx, sy, tw, thh, 12); } /* (none of its own: the show's backdrop; hidden: dimmed) */
           else { GLuint t = img_get_shaped(th, (int)tw, (int)thh, 12, 1); if (!t || !ph_picture(t, sx, sy, tw, thh, 12, WHITE_A(255))) { ph_box(sx, sy, tw, thh, 12); spoil_reveal_wait(ev); } else spoil_reveal_over(ev, th, sx, sy, tw, thh, 12, sx + tw / 2, sy + thh / 2, 52); }
-          if (upBlur) { const char *u = T("Upcoming"); float ph = 30, pw = text_width(u, 20, 600, 0.2f) + 46, px = sx + 10, py = sy + 10; gfx_rrect(px, py, pw, ph, ph / 2, RGBA(14, 12, 20, 178)); gfx_rrect_v(px, py, pw, ph, ph / 2, WHITE_A(26), WHITE_A(6)); gfx_ring(px, py, pw, ph, ph / 2, 1, WHITE_A(46));
+          if (upBlur) { const char *u = T("Upcoming"); float ph = 30, pw = text_width(u, 20, 600, 0.2f) + 46, px = sx + 10, py = sy + 10; gfx_rrect(px, py, pw, ph, ph / 2, RGBA(12, 12, 14, 178)); gfx_rrect_v(px, py, pw, ph, ph / 2, WHITE_A(26), WHITE_A(6)); gfx_ring(px, py, pw, ph, ph / 2, 1, WHITE_A(46));
             gfx_circle(px + 19, py + ph / 2, 4.5f, ACC2); text_draw(u, px + 32, py + ph / 2 - text_line_height(20) / 2.0f, 20, 600, WHITE_A(245), 0.2f, 0, ALIGN_LEFT); } } /* (the TV's tag, as on the title page) */
         { extern const char *player_tray_item_vid(int c, int i); extern const char *player_title_id(void); float pr = 0; int ds = ph_dl_state(player_title_id(), player_tray_item_vid(c, i), &pr); /* on the phone: its mark on the still, as on the pages; coming: its ring */
           if (ds == DL_DONE) { float d = 38, bx = x + 16, by = y + 16; gfx_shadow(bx, by + 3, d, d, d / 2, 10, BLACK_A(120)); gfx_circle(bx + d / 2, by + d / 2, d / 2, ACC | 0xff000000u); gfx_rrect_v(bx, by, d, d, d / 2, WHITE_A(70), WHITE_A(0)); icon_draw("ph_down", bx + 8, by + 8, 22, WHITE_A(255)); }
@@ -454,7 +454,7 @@ static void panel_draw(void) {
   /* the glass grows out of the pill that opened it (and shrinks back into it); the contents come in once it has room */
   SbRect o = orgR.w > 0 ? orgR : rect(px + pw / 2 - 100, SB_H - 112, 200, 78); float e = clampf(a, 0, 1);
   float gx = o.x + (px - o.x) * e, gy = o.y + (py - o.y) * e, gw = o.w + (pw - o.w) * e, gh = o.h + (ph - o.h) * e, gr = 39 + (36 - 39) * e;
-  gfx_opacity_push(clampf(a * 3, 0, 1)); gr += trad; gfx_shadow(gx, gy + 10 + 20 * pull, gw, gh, gr, 40 + 30 * pull, BLACK_A((int)(110 + 50 * pull))); pglass(gx, gy, gw, gh, gr, RGBA(14, 12, 20, 168), RGBA(16, 14, 24, 170), 1, 0); /* (a tray: darker, its lists read over any picture) */ gfx_opacity_pop(); /* glass: the film blurred behind it */
+  gfx_opacity_push(clampf(a * 3, 0, 1)); gr += trad; gfx_shadow(gx, gy + 10 + 20 * pull, gw, gh, gr, 40 + 30 * pull, BLACK_A((int)(110 + 50 * pull))); pglass(gx, gy, gw, gh, gr, RGBA(12, 12, 14, 168), RGBA(30, 30, 32, 170), 1, 0); /* (a tray: darker, its lists read over any picture) */ gfx_opacity_pop(); /* glass: the film blurred behind it */
   gfx_clip_push(gx, gy, gw, gh); gfx_opacity_push(clampf((a - 0.45f) / 0.55f, 0, 1));
   phit(px, py, pw, ph, a_keep, 0, 0); /* the panel itself: taps on it do not reach the picture */
   int tk = player_tray_kind(); const char *title = kind == 9 ? T("Channels") : kind == 6 ? T("Speed") : kind == 2 ? T("Sources") : (kind == 3 || kind == 4) ? T("Audio & subtitles") : tk == 5 ? player_tray_title() : T("Episodes");
@@ -466,7 +466,7 @@ static void panel_draw(void) {
   if (kind == 3 || kind == 4) { float sx = px + 28, sw = (pw - 56) / 2; static Tween segX; tween_to(&segX, tk == 4 ? 1 : 0, 0.3f, EASE_WEB); tween_tick(&segX, phDt);
     gfx_rrect(sx, top, 2 * sw - 8, 76, 38, WHITE_A(18)); gfx_rrect(sx + segX.v * sw, top, sw - 8, 76, 38, WHITE_A(240)); /* the white pill glides to the one chosen */
     for (int i = 0; i < 2; i++) { int on = (i == 0 && tk == 3) || (i == 1 && tk == 4); float x = sx + i * sw, k = i ? segX.v : 1 - segX.v;
-      text_draw(i ? T("Subtitles") : T("Audio"), x + (sw - 8) / 2, top + 38 - text_line_height(30) / 2.0f, 30, 800, col_mix(WHITE_A(230), RGB(14, 12, 20), k), 0, 0, ALIGN_CENTER);
+      text_draw(i ? T("Subtitles") : T("Audio"), x + (sw - 8) / 2, top + 38 - text_line_height(30) / 2.0f, 30, 800, col_mix(WHITE_A(230), RGB(12, 12, 14), k), 0, 0, ALIGN_CENTER);
       phit(x, top, sw - 8, 76, on ? a_keep : a_panel, i ? 4 : 3, 0); } top += 96; }
   if (kind == 9) { float ph_live_panel_draw(float px, float top, float pw, float bot, Scroll *tabs, Scroll *list, void (*hit)(float, float, float, float, void (*)(int, int), int, int));
     chTabY = top; scroll_tick(&panV); ph_live_panel_draw(px, top, pw, py + ph - 24, &tabV, &panV, phit);
@@ -621,8 +621,8 @@ static void prompt_draw(float osd) {
   int nb = kk == 3 && l1[0] ? 2 : 1; for (int i = nb - 1; i >= 0; i--) { const char *l = i == 0 ? l0 : l1; int main = nb == 1 || i == 1; float tw = text_width(l, 28, 800, 0), w = tw + 56 + (main ? 52 : 0), x = right - w;
     float pk = ppress(x, y, w, h), sc = 1 - 0.05f * pk; gfx_scale_push(sc, sc, x + w / 2, y + h / 2);
     if (main) { gfx_shadow(x, y + 6, w, h, h / 2, 24, BLACK_A(120)); gfx_rrect(x, y, w, h, h / 2, WHITE_A(242)); float fl = (nb == 1 || i == 1) ? fill : -1; if (fl >= 0) { gfx_clip_push(x, y, w * fl, h); gfx_rrect(x, y, w, h, h / 2, col_alpha(ACC2 | 0xff000000u, 0.35f)); gfx_clip_pop(); } /* it fills up: then it acts */
-      icon_draw("p_next", x + 24, y + h / 2 - 20, 40, RGB(14, 12, 20)); text_draw(l, x + 74, y + h / 2 - text_line_height(28) / 2.0f, 28, 800, RGB(14, 12, 20), 0, 0, ALIGN_LEFT); }
-    else { pglass(x, y, w, h, h / 2, RGBA(14, 12, 20, 96), RGBA(16, 14, 24, 150), 1, 0); text_draw(l, x + w / 2, y + h / 2 - text_line_height(28) / 2.0f, 28, 800, WHITE_A(240), 0, 0, ALIGN_CENTER); }
+      icon_draw("p_next", x + 24, y + h / 2 - 20, 40, RGB(12, 12, 14)); text_draw(l, x + 74, y + h / 2 - text_line_height(28) / 2.0f, 28, 800, RGB(12, 12, 14), 0, 0, ALIGN_LEFT); }
+    else { pglass(x, y, w, h, h / 2, RGBA(12, 12, 14, 96), RGBA(30, 30, 32, 150), 1, 0); text_draw(l, x + w / 2, y + h / 2 - text_line_height(28) / 2.0f, 28, 800, WHITE_A(240), 0, 0, ALIGN_CENTER); }
     gfx_scale_pop(); if (promptN < 2) promptR[promptN++] = rect(x, y, w, h); right = x - 16; (void)i; }
   gfx_opacity_pop();
 }
@@ -649,7 +649,7 @@ static void marks_credits_draw(float osd) {
   const char *word = mkMark == TASTE_LOVE ? T("Loved") : mkMark == TASTE_LIKE ? T("Liked") : taste_mark_name(TASTE_NO);
   float c = pi >= 0 ? clampf((t - 0.12f) / 0.38f, 0, 1) : 0, ce = c * c * (3 - 2 * c); /* (the closing, eased) */
   float wFull = 2 * pad + 3 * d + 2 * gap, ww = pi >= 0 ? text_width(word, 28, 800, 0) : 0, wSmall = pad + d + 16 + ww + 30, w = wFull + (wSmall - wFull) * ce, x = right - w;
-  gfx_opacity_push(a); pglass(x, y, w, h, h / 2, RGBA(14, 12, 20, 96), RGBA(16, 14, 24, 150), 1, 0); gfx_ring(x, y, w, h, h / 2, 1.5f, WHITE_A(40));
+  gfx_opacity_push(a); pglass(x, y, w, h, h / 2, RGBA(12, 12, 14, 96), RGBA(30, 30, 32, 150), 1, 0); gfx_ring(x, y, w, h, h / 2, 1.5f, WHITE_A(40));
   gfx_clip_push(x, y, w, h);
   for (int k = 0; k < 3; k++) { float cx0 = right - wFull + pad + k * (d + gap) + d / 2, cy = y + h / 2, cx = cx0, sc = 1, al = 1; uint32_t mc = ph_mark_colour(MKC[k]);
     if (pi >= 0 && k != pi) { float u = clampf(t / 0.22f, 0, 1); al = 1 - u; sc = 1 - 0.4f * u; } /* (the others shrink away) */

@@ -275,7 +275,7 @@ static float dl_card(int i, float y, float ink) {
     float sx = swipe(R, x, y, w, h); swipe_under(R, x, y, w, h + extra, sx, 24); gfx_offset_push(-sx, 0); { float lk = 1 - 0.015f * R->lift.v; gfx_scale_push(lk, lk, x + w / 2, y + h / 2); } if (R->lift.v > 0.01f) gfx_shadow(x, y + 8 * R->lift.v, w, h, 24, 24 * R->lift.v, BLACK_A((int)(110 * R->lift.v))); /* taken: it lifts a little off the page */
     gfx_rrect(x, y, w, h + extra, 24, SURF); gfx_ring(x, y, w, h + extra, 24, 1, picked && selMode ? col_alpha(ACC2 | 0xff000000u, 0.9f) : WHITE_A(12));
     float pk = press_hv(x, y, w, h); if (pk > 0 && sx < 2) gfx_rrect(x, y, w, h, 24, WHITE_A((int)(14 * pk)));
-    if (sk > 0.01f) { float cx = x + 20 + 22 * sk, cy = y + h / 2; gfx_opacity_push(sk); gfx_ring(cx - 16, cy - 16, 32, 32, 16, 2, picked ? ACC2 : WHITE_A(110)); if (picked) { gfx_circle(cx, cy, 16, ACC2 | 0xff000000u); icon_draw("ph_check", cx - 12, cy - 12, 24, RGB(14, 12, 20)); } gfx_opacity_pop(); }
+    if (sk > 0.01f) { float cx = x + 20 + 22 * sk, cy = y + h / 2; gfx_opacity_push(sk); gfx_ring(cx - 16, cy - 16, 32, 32, 16, 2, picked ? ACC2 : WHITE_A(110)); if (picked) { gfx_circle(cx, cy, 16, ACC2 | 0xff000000u); icon_draw("ph_check", cx - 12, cy - 12, 24, RGB(12, 12, 14)); } gfx_opacity_pop(); }
     float pw = 120, ph = 180, px = x + 15 + inset; int cg = grp && ph_dl_group_is_coll(d); const char *pst = d->poster; /* (a collection: its own poster and name, its films under it) */
     if (cg) { char ck[24]; const char *a0 = d->group + 5, *u = strchr(a0, '\x1f'); snprintf(ck, sizeof ck, "%.*s", u ? (int)(u - a0) : (int)strlen(a0), a0); const Coll *c = coll_get(ck); if (c && c->poster[0]) pst = c->poster; }
     GLuint t = pst[0] ? img_get_shaped(pst, (int)pw, (int)ph, 14, 2) : 0; if (!t || !ph_picture(t, px, y + 15, pw, ph, 14, WHITE_A(255))) ph_box(px, y + 15, pw, ph, 14);
@@ -294,9 +294,9 @@ static float dl_card(int i, float y, float ink) {
     if (st != DL_DONE) { float bw = x + w - 24 - tx; gfx_rrect(tx, y + h - 22, bw, 6, 3, WHITE_A(30)); gfx_rrect(tx, y + h - 22, bw * R->bar.v, 6, 3, col_mix(ACC | 0xff000000u, WHITE_A(140), R->paused.v)); }
     /* the button: play when kept; else pause and go on, the two signs crossing over */
     { float bx = x + w - 66, by = y + h / 2 - 6; if (grp) { icon_draw_rot("ph_chev", bx - 18, by - 18, 36, WHITE_A(200), 90 * ok); hit_act(bx - 40, y, 80, h, grp_tap, i, 1); }
-      else if (st == DL_DONE) { gfx_circle(bx, by, 36, WHITE_A(240)); icon_draw("play", bx - 20, by - 20, 40, RGB(14, 12, 20)); if (tvb) { float qx = bx - 78; gfx_circle(qx, by, 28, WHITE_A(20)); icon_draw("ph_cast", qx - 15, by - 15, 30, WHITE_A(235)); } }
+      else if (st == DL_DONE) { gfx_circle(bx, by, 36, WHITE_A(240)); icon_draw("play", bx - 20, by - 20, 40, RGB(12, 12, 14)); if (tvb) { float qx = bx - 78; gfx_circle(qx, by, 28, WHITE_A(20)); icon_draw("ph_cast", qx - 15, by - 15, 30, WHITE_A(235)); } }
       else if (!warm && d->url[0] && st != DL_FAILED && st != DL_NOSTREAM) { float pz = R->paused.v, qx = bx - 78; /* coming: play now (white), and pause / go on beside it */
-        gfx_circle(bx, by, 32, WHITE_A(240)); icon_draw("play", bx - 17, by - 17, 34, RGB(14, 12, 20)); hit_act(bx - 40, y, 80, h, dl_tap, i, 0);
+        gfx_circle(bx, by, 32, WHITE_A(240)); icon_draw("play", bx - 17, by - 17, 34, RGB(12, 12, 14)); hit_act(bx - 40, y, 80, h, dl_tap, i, 0);
         gfx_circle(qx, by, 28, WHITE_A(20)); gfx_opacity_push(1 - pz); icon_draw("p_pause", qx - 15, by - 15, 30, WHITE_A(235)); gfx_opacity_pop(); gfx_opacity_push(pz); icon_draw("ph_down", qx - 15, by - 15, 30, WHITE_A(235)); gfx_opacity_pop(); hit_act(qx - 34, by - 40, 68, 80, dl_pause_act, i, 0); }
       else if (!warm) { float pz = R->paused.v; gfx_circle(bx, by, 36, WHITE_A(20)); gfx_opacity_push(1 - pz); icon_draw("p_pause", bx - 18, by - 18, 36, WHITE_A(235)); gfx_opacity_pop(); gfx_opacity_push(pz); icon_draw(st == DL_FAILED || st == DL_NOSTREAM ? "restart" : "play", bx - 18, by - 18, 36, WHITE_A(235)); gfx_opacity_pop(); } }
     if (sx < 2) { int two = !grp && st != DL_DONE && !warm && d->url[0] && st != DL_FAILED && st != DL_NOSTREAM; hit_act(x, y, w - (grp ? 90 : two ? 170 : 0), h, grp ? grp_tap : dl_tap, i, 0); /* (its own two buttons on the right while it comes; else all of it plays) */ if (tvb) hit_act(x + w - 178, y + h / 2 - 46, 68, 80, dl_cast_act, i, 0); if (!grp && dl_held(x, y, w, h)) dl_info_open(i); }
@@ -317,9 +317,9 @@ static float dl_card(int i, float y, float ink) {
           text_draw(cg ? o->name : o->ep, ex0, ry + 14, F_SMALL + 1, 700, TXT, 0, right - ew - ex0 - 8, ALIGN_START); } /* (a collection's row: its film's name) */
         /* its ring: fills as it comes; paused, the pause sign comes into it */
         float cx = rx + rw - 44, cy = ry + rh / 2; float opr = E->size > 0 ? (float)((double)E->got / E->size) : 0; tween_to(&E->bar, opr, 1.0f, EASE_CSS_EASE); tween_tick(&E->bar, phDt); tween_to(&E->paused, o->state == DL_PAUSED || o->state == DL_FAILED ? 1 : 0, 0.3f, EASE_CSS_EASE); tween_tick(&E->paused, phDt); float pz = E->paused.v;
-        if (o->state != DL_DONE && o->state != DL_CHOOSING && o->url[0] && o->state != DL_FAILED && o->state != DL_NOSTREAM) { float px2 = cx - 64; gfx_circle(px2, cy, 22, WHITE_A(235)); icon_draw("play", px2 - 12, cy - 12, 24, RGB(14, 12, 20)); if (ok > 0.9f && esx < 2) hit_act(px2 - 30, ry, 60, rh, dl_tap, j, 0); } /* coming: play now */
+        if (o->state != DL_DONE && o->state != DL_CHOOSING && o->url[0] && o->state != DL_FAILED && o->state != DL_NOSTREAM) { float px2 = cx - 64; gfx_circle(px2, cy, 22, WHITE_A(235)); icon_draw("play", px2 - 12, cy - 12, 24, RGB(12, 12, 14)); if (ok > 0.9f && esx < 2) hit_act(px2 - 30, ry, 60, rh, dl_tap, j, 0); } /* coming: play now */
         int etv = !selMode && o->state == DL_DONE && cast_connected(); if (etv) { float px2 = cx - 64; gfx_circle(px2, cy, 22, WHITE_A(20)); icon_draw("ph_cast", px2 - 12, cy - 12, 24, WHITE_A(235)); } /* (a TV connected: Play on TV beside it) */
-        if (o->state == DL_DONE) { gfx_circle(cx, cy, 24, WHITE_A(235)); icon_draw("play", cx - 14, cy - 14, 28, RGB(14, 12, 20)); } else if (o->state == DL_CHOOSING) spinner(cx, cy, 12);
+        if (o->state == DL_DONE) { gfx_circle(cx, cy, 24, WHITE_A(235)); icon_draw("play", cx - 14, cy - 14, 28, RGB(12, 12, 14)); } else if (o->state == DL_CHOOSING) spinner(cx, cy, 12);
         else { gfx_ring(cx - 22, cy - 22, 44, 44, 22, 3, WHITE_A(34)); uint32_t rc = col_mix(ACC2 | 0xff000000u, WHITE_A(150), pz); int qn = (int)(60 * E->bar.v); for (int q = 0; q <= qn && q <= 60; q++) { float an = q * 6 * (float)M_PI / 180; gfx_circle(cx + 20.5f * sinf(an), cy - 20.5f * cosf(an), 1.6f, rc); }
           gfx_opacity_push(pz); gfx_rrect(cx - 6, cy - 8, 4, 16, 2, WHITE_A(235)); gfx_rrect(cx + 2, cy - 8, 4, 16, 2, WHITE_A(235)); gfx_opacity_pop(); gfx_opacity_push(1 - pz); icon_draw("ph_down", cx - 11, cy - 11, 22, WHITE_A(200)); gfx_opacity_pop(); }
         gfx_scale_pop(); gfx_offset_pop(); gfx_clip_pop(); gfx_offset_pop(); gfx_opacity_pop();
@@ -348,7 +348,7 @@ static void dl_draw(void) {
   { /* the first visit: what can be done with a download, shown once (gone on "Got it", or once a download is held or swiped) */
     static Tween tipT; int show = n && !store_bool("dlTipSeen", 0); static int seenT; if (!seenT) { seenT = 1; tween_set(&tipT, show); } tween_to(&tipT, show ? 1 : 0, 0.35f, EASE_WEB); tween_tick(&tipT, phDt);
     if (tipT.v > 0.01f) { float th = 236, k = tipT.v, x = PAD, w = SB_W - 2 * PAD, ty = y - 6; gfx_clip_push(0, ty - 4, SB_W, th * k + 4); gfx_opacity_push(k);
-      ph_glass(x, ty, w, th, 26, RGBA(16, 14, 22, 110)); gfx_ring(x, ty, w, th, 26, 1, WHITE_A(30));
+      ph_glass(x, ty, w, th, 26, RGBA(30, 30, 32, 110)); gfx_ring(x, ty, w, th, 26, 1, WHITE_A(30));
       float t = (float)fmod(app_now(), 2.4), sl = t < 0.4f ? 0 : t < 1.3f ? (t - 0.4f) / 0.9f : t < 1.9f ? 1 : 1 - (t - 1.9f) / 0.5f; sl = sl * sl * (3 - 2 * sl); /* a little card swiped left, again and again */
       float mx = x + 26, mw = 92, mh = 56, my = ty + 26; gfx_rrect(mx, my, mw, mh, 14, RGB(0xe5, 0x3e, 0x3e)); icon_draw("ph_trash", mx + mw - 38, my + mh / 2 - 14, 28, WHITE_A((int)(255 * sl)));
       gfx_clip_push(mx, my, mw, mh); gfx_rrect(mx - 44 * sl, my, mw, mh, 14, RGB(0x3a, 0x36, 0x48)); gfx_rrect(mx - 44 * sl + 10, my + 12, 22, 32, 6, WHITE_A(60)); gfx_rrect(mx - 44 * sl + 40, my + 18, 38, 6, 3, WHITE_A(90)); gfx_rrect(mx - 44 * sl + 40, my + 32, 26, 6, 3, WHITE_A(50)); gfx_clip_pop(); /* (inside its own lane) */
@@ -356,7 +356,7 @@ static void dl_draw(void) {
       float hy = my + mh + 22, hp = (float)fmod(app_now(), 2.0) < 1.2 ? (float)(fmod(app_now(), 2.0) / 1.2) : 0; /* a finger held: a ring filling */
       gfx_circle(mx + mw / 2, hy + 28, 24, WHITE_A(20)); for (int q = 0; q <= 30; q++) { if (q > 30 * hp) break; float an = q * 12 * (float)M_PI / 180; gfx_circle(mx + mw / 2 + 22 * sinf(an), hy + 28 - 22 * cosf(an), 2.2f, ACC2 | 0xff000000u); } gfx_circle(mx + mw / 2, hy + 28, 9, WHITE_A(200));
       text_draw(T("Hold one to see its stream"), mx + mw + 22, hy + 28 - text_line_height(F_SMALL + 1) / 2.0f, F_SMALL + 1, 700, TXT, 0, w - mw - 70, ALIGN_START);
-      { const char *gl = T("Got it"); float gw = text_width(gl, F_SMALL, 800, 0) + 44, gx = x + w - 20 - gw, gy = ty + th - 20 - 54; gfx_rrect(gx, gy, gw, 54, 27, WHITE_A(235)); text_draw(gl, gx + gw / 2, gy + 27 - text_line_height(F_SMALL) / 2.0f, F_SMALL, 800, RGB(14, 12, 20), 0, 0, ALIGN_CENTER); if (k > 0.9f) hit_act(gx - 8, gy - 8, gw + 16, 70, tip_ok, 0, 0); }
+      { const char *gl = T("Got it"); float gw = text_width(gl, F_SMALL, 800, 0) + 44, gx = x + w - 20 - gw, gy = ty + th - 20 - 54; gfx_rrect(gx, gy, gw, 54, 27, WHITE_A(235)); text_draw(gl, gx + gw / 2, gy + 27 - text_line_height(F_SMALL) / 2.0f, F_SMALL, 800, RGB(12, 12, 14), 0, 0, ALIGN_CENTER); if (k > 0.9f) hit_act(gx - 8, gy - 8, gw + 16, 70, tip_ok, 0, 0); }
       gfx_opacity_pop(); gfx_clip_pop(); y += (th + 18) * k; } }
   if (!n) { float cy = INS_T + 88 + (SB_H - INS_T - 88 - INS_B - BAR_H) * 0.38f - dlV.pos;
     { float t = (float)app_now(), bob = sinf(t * 2.2f) * 8, pul = 1 + 0.04f * sinf(t * 2.2f + 1); gfx_circle(SB_W / 2, cy, 84 * pul, col_alpha(ACC, 0.22f)); gfx_ring(SB_W / 2 - 84 * pul, cy - 84 * pul, 168 * pul, 168 * pul, 84 * pul, 1.5f, col_alpha(ACC2 | 0xff000000u, 0.4f)); icon_draw("ph_down", SB_W / 2 - 42, cy - 42 + bob, 84, ACC3); }
@@ -381,7 +381,7 @@ static void dl_draw(void) {
       { float ntw = text_width(T("Downloads"), (int)fp, 900, -1.0f + 0.6f * k), nth = text_line_height((int)fp); ph_island_name(T("Downloads"), "ph_down"); ph_title_pill(SB_W / 2 - ntw / 2, INS_T + 34 - 18 * k - tsc + (text_line_height((int)px) - nth) / 2.0f, ntw, nth, k); } /* (scrolled: the name on a pill of the bar's glass, as the Library's) */
       gfx_opacity_push(ph_island_pages() ? 1 - k : 1); text_draw(T("Downloads"), SB_W / 2, INS_T + 34 - 18 * k - tsc + (text_line_height((int)px) - text_line_height((int)fp)) / 2.0f, (int)fp, 900, TXT, -1.0f + 0.6f * k, mw, ALIGN_CENTER); gfx_opacity_pop(); }
     if (tfa > 0.01f) { float r = 36, cx = SB_W - PAD - r, cy = cyT, pk = press_k(cx - r, cy - r, 2 * r, 2 * r), sc = 1 - 0.08f * pk; /* its settings, beside its name */
-      gfx_scale_push(sc, sc, cx, cy); ph_glass(cx - r, cy - r, 2 * r, 2 * r, r, RGBA(16, 14, 22, 92)); gfx_ring(cx - r, cy - r, 2 * r, 2 * r, r, 1, WHITE_A(30)); icon_draw("ph_sliders", cx - 20, cy - 20, 40, WHITE_A(230)); gfx_scale_pop();
+      gfx_scale_push(sc, sc, cx, cy); ph_glass(cx - r, cy - r, 2 * r, 2 * r, r, RGBA(30, 30, 32, 92)); gfx_ring(cx - r, cy - r, 2 * r, 2 * r, r, 1, WHITE_A(30)); icon_draw("ph_sliders", cx - 20, cy - 20, 40, WHITE_A(230)); gfx_scale_pop();
       hit_act(cx - r - 8, cy - r - 8, 2 * r + 16, 2 * r + 16, dl_settings_act, 0, 0); }
     if (tb) { gfx_opacity_pop(); gfx_clip_pop(); k = sk0; px = F_H1 + 10 - (F_H1 + 10 - TITLE_SMALL) * k; }
     if (n) { const char *sl = selMode ? T("Done") : T("Select"); float w = text_width(sl, F_SMALL, 700, 0) + 40, h2 = 72, x = PAD, pk = press_k(x, cy - h2 / 2, w, h2), sc = 1 - 0.06f * pk; /* Select, on the other side */
@@ -475,7 +475,7 @@ static void rec_clear(int a, int b) { (void)a; (void)b; store_set_node("searchRe
 /* the link's card: what it is and where from, the play mark on the accent; a tap plays it (its height and gap) */
 static float link_card(float cx0, float ccy, float cw) {
     char nm[200], host[96]; link_label(nm, sizeof nm, host, sizeof host); float ch = 168, d = 104; int pr = ph_pressed(cx0, ccy, cw, ch);
-    gfx_scale_push(pr ? 0.98f : 1, pr ? 0.98f : 1, cx0 + cw / 2, ccy + ch / 2); gfx_shadow(cx0, ccy + 8, cw, ch, 32, 30, BLACK_A(120)); glass_rrect(cx0, ccy, cw, ch, 32, RGBA(34, 31, 44, 240), 0.2f, 0.02f, 0.6f);
+    gfx_scale_push(pr ? 0.98f : 1, pr ? 0.98f : 1, cx0 + cw / 2, ccy + ch / 2); gfx_shadow(cx0, ccy + 8, cw, ch, 32, 30, BLACK_A(120)); glass_rrect(cx0, ccy, cw, ch, 32, RGBA(44, 44, 46, 240), 0.2f, 0.02f, 0.6f);
     float dx = cx0 + 32, dy = ccy + (ch - d) / 2; gfx_circle(dx + d / 2, dy + d / 2, d / 2, ACC | 0xff000000u); gfx_rrect_v(dx, dy, d, d, d / 2, WHITE_A(60), WHITE_A(0)); icon_draw("p_play", dx + d / 2 - 24, dy + d / 2 - 26, 52, ACC_FG);
     float tx = dx + d + 28, tw = cx0 + cw - 32 - tx; int nl = text_wrap_count(nm, tw, 2, F_BODY + 4, 800, -0.2f); if (nl < 1) nl = 1; float lh = text_line_height(F_BODY + 4), sh2 = text_line_height(F_SMALL), tot = nl * lh + 8 + sh2, ty = ccy + (ch - tot) / 2;
     text_draw_wrapped(nm, tx, ty, tw, 2, F_BODY + 4, 800, TXT, -0.2f, ALIGN_START, lh);
@@ -506,16 +506,16 @@ static void q_draw_tab(void) {
   Q.v.max = y + Q.v.pos - bot + 40; if (Q.v.max < 0) Q.v.max = 0;
   gfx_rrect_v(0, fieldY + fh / 2, SB_W, top - fieldY - fh / 2 + 6, 0, col_alpha(PAGE | 0xff000000u, 0.9f), col_alpha(PAGE | 0xff000000u, 0)); /* (what scrolls up fades under the field) */
   /* the field, the link button beside it (the phone's twin) */
-  float lr = fh / 2, ffw = fw - 2 * lr - 12, cy = fieldY + fh / 2; gfx_shadow(fx, fieldY + 6, ffw, fh, fh / 2, 22, BLACK_A(120)); glass_rrect(fx, fieldY, ffw, fh, fh / 2, RGBA(34, 31, 44, 240), 0.2f, 0.02f, 0.6f); if (Q.editing) gfx_ring(fx, fieldY, ffw, fh, fh / 2, 2, col_alpha(ACC2, 0.8f));
+  float lr = fh / 2, ffw = fw - 2 * lr - 12, cy = fieldY + fh / 2; gfx_shadow(fx, fieldY + 6, ffw, fh, fh / 2, 22, BLACK_A(120)); glass_rrect(fx, fieldY, ffw, fh, fh / 2, RGBA(44, 44, 46, 240), 0.2f, 0.02f, 0.6f); if (Q.editing) gfx_ring(fx, fieldY, ffw, fh, fh / 2, 2, col_alpha(ACC2, 0.8f));
   icon_draw("ph_search", fx + 22, cy - 20, 40, WHITE_A(150));
   hit_act(fx, fieldY, 76, fh, field_act, 0, 0); if (ted_field(q_ed(), fx + 76, fieldY, ffw - 160, fh, F_BODY + 2, 500, TXT, qLinkHint ? T("Paste a link") : T("Titles, people, genres"), WHITE_A(105), Q.editing, 0)) field_act(0, 0);
   if (Q.q[0]) { icon_draw("ph_x", fx + ffw - 62, cy - 20, 40, WHITE_A(160)); hit_act(fx + ffw - 84, fieldY, 84, fh, clear_act, 0, 0); }
   { float lx = fx + ffw + 12; int on = qLinkHint || (qLink[0] != 0), lp = ph_pressed(lx, fieldY, 2 * lr, 2 * lr); /* lit while a link is in the field */
-    gfx_shadow(lx, fieldY + 6, 2 * lr, 2 * lr, lr, 22, BLACK_A(120)); glass_rrect(lx, fieldY, 2 * lr, 2 * lr, lr, lp ? RGBA(60, 56, 74, 240) : RGBA(34, 31, 44, 236), 0.2f, 0.02f, 0.6f);
+    gfx_shadow(lx, fieldY + 6, 2 * lr, 2 * lr, lr, 22, BLACK_A(120)); glass_rrect(lx, fieldY, 2 * lr, 2 * lr, lr, lp ? RGBA(72, 72, 74, 240) : RGBA(44, 44, 46, 236), 0.2f, 0.02f, 0.6f);
     if (on) gfx_ring(lx, fieldY, 2 * lr, 2 * lr, lr, 2, col_alpha(ACC2, 0.8f)); icon_draw("ph_link", lx + lr - 22, cy - 22, 44, on ? (ACC2 | 0xff000000u) : WHITE_A(240)); hit_act(lx, fieldY, 2 * lr, 2 * lr, link_btn_act, 0, 0); }
   /* the suggestions: dropping from the field, nearest it first, never under the keyboard */
   if (Q.q[0] && Q.nsug && Q.editing) { float rh = 76, sy = fieldY + fh + 12; int ns = Q.nsug; while (ns > 1 && sy + ns * rh + 16 > bot - 16) ns--; float sh = ns * rh + 16;
-    gfx_shadow(fx, sy, fw, sh, 26, 30, BLACK_A(130)); glass_rrect(fx, sy, fw, sh, 26, RGBA(30, 27, 40, 245), 0.16f, 0.02f, 0.6f); hit_shield(fx, sy, fw, sh);
+    gfx_shadow(fx, sy, fw, sh, 26, 30, BLACK_A(130)); glass_rrect(fx, sy, fw, sh, 26, RGBA(28, 28, 30, 245), 0.16f, 0.02f, 0.6f); hit_shield(fx, sy, fw, sh);
     for (int i = 0; i < ns; i++) { float ry = sy + 8 + i * rh; if (ph_pressed(fx + 8, ry, fw - 16, rh)) gfx_rrect(fx + 8, ry, fw - 16, rh, 18, WHITE_A(16));
       icon_draw("ph_search", fx + 24, ry + 20, 36, WHITE_A(110)); text_draw(Q.sug[i], fx + 76, ry + rh / 2 - text_line_height(F_BODY) / 2.0f, F_BODY, 500, TXT, 0, fw - 100, ALIGN_START); hit_act(fx + 8, ry, fw - 16, rh, sug_act, i, 0); } }
 }
@@ -541,18 +541,18 @@ static void q_draw(void) {
   /* the bottom: the page fades under it, suggestions rise above the field, nearest the thumb first */
   gfx_rrect_v(0, fieldY - 100, SB_W, SB_H - fieldY + 100, 0, col_alpha(PAGE | 0xff000000u, 0), col_alpha(PAGE | 0xff000000u, 0.95f));
   if (Q.q[0] && Q.nsug && Q.editing) { float rh = 76, sh = Q.nsug * rh + 16, sy = fieldY - 16 - sh;
-    gfx_shadow(PAD - 8, sy, SB_W - 2 * PAD + 16, sh, 26, 30, BLACK_A(130)); glass_rrect(PAD - 8, sy, SB_W - 2 * PAD + 16, sh, 26, RGBA(30, 27, 40, 245), 0.16f, 0.02f, 0.6f); hit_shield(PAD - 8, sy, SB_W - 2 * PAD + 16, sh);
+    gfx_shadow(PAD - 8, sy, SB_W - 2 * PAD + 16, sh, 26, 30, BLACK_A(130)); glass_rrect(PAD - 8, sy, SB_W - 2 * PAD + 16, sh, 26, RGBA(28, 28, 30, 245), 0.16f, 0.02f, 0.6f); hit_shield(PAD - 8, sy, SB_W - 2 * PAD + 16, sh);
     for (int i = 0; i < Q.nsug; i++) { float ry = sy + 8 + (Q.nsug - 1 - i) * rh; if (ph_pressed(PAD, ry, SB_W - 2 * PAD, rh)) gfx_rrect(PAD, ry, SB_W - 2 * PAD, rh, 18, WHITE_A(16));
       icon_draw("ph_search", PAD + 16, ry + 20, 36, WHITE_A(110)); text_draw(Q.sug[i], PAD + 68, ry + rh / 2 - text_line_height(F_BODY) / 2.0f, F_BODY, 500, TXT, 0, SB_W - 2 * PAD - 84, ALIGN_START); hit_act(PAD, ry, SB_W - 2 * PAD, rh, sug_act, i, 0); } }
-  float r = 44, cy = fieldY + 44; int pr = ph_pressed(18, fieldY, 2 * r, 2 * r); gfx_shadow(18, fieldY + 6, 2 * r, 2 * r, r, 22, BLACK_A(120)); glass_rrect(18, fieldY, 2 * r, 2 * r, r, pr ? RGBA(60, 56, 74, 240) : RGBA(34, 31, 44, 236), 0.2f, 0.02f, 0.6f);
+  float r = 44, cy = fieldY + 44; int pr = ph_pressed(18, fieldY, 2 * r, 2 * r); gfx_shadow(18, fieldY + 6, 2 * r, 2 * r, r, 22, BLACK_A(120)); glass_rrect(18, fieldY, 2 * r, 2 * r, r, pr ? RGBA(72, 72, 74, 240) : RGBA(44, 44, 46, 236), 0.2f, 0.02f, 0.6f);
   icon_draw("ph_back", 18 + r - 22, cy - 22, 44, WHITE_A(240)); hit_act(18, fieldY, 2 * r, 2 * r, close_act, 0, 0);
   float fx = 18 + 2 * r + 12, fw = SB_W - 18 - fx - (2 * r + 12); gfx_shadow(fx, fieldY + 6, fw, 88, 44, 22, BLACK_A(120));
-  glass_rrect(fx, fieldY, fw, 88, 44, RGBA(34, 31, 44, 240), 0.2f, 0.02f, 0.6f); if (Q.editing) gfx_ring(fx, fieldY, fw, 88, 44, 2, col_alpha(ACC2, 0.8f));
+  glass_rrect(fx, fieldY, fw, 88, 44, RGBA(44, 44, 46, 240), 0.2f, 0.02f, 0.6f); if (Q.editing) gfx_ring(fx, fieldY, fw, 88, 44, 2, col_alpha(ACC2, 0.8f));
   icon_draw("ph_search", fx + 22, cy - 20, 40, WHITE_A(150));
   hit_act(fx, fieldY, 76, 88, field_act, 0, 0); if (ted_field(q_ed(), fx + 76, fieldY, fw - 160, 88, F_BODY + 2, 500, TXT, qLinkHint ? T("Paste a link") : T("Titles, people, genres"), WHITE_A(105), Q.editing, 0)) field_act(0, 0);
   if (Q.q[0]) { icon_draw("ph_x", fx + fw - 62, cy - 20, 40, WHITE_A(160)); hit_act(fx + fw - 84, fieldY, 84, 88, clear_act, 0, 0); }
   { float lx = fx + fw + 12; int on = qLinkHint || (qLink[0] != 0), lp = ph_pressed(lx, fieldY, 2 * r, 2 * r); /* the link button, the back button's twin: lit while a link is in the field */
-    gfx_shadow(lx, fieldY + 6, 2 * r, 2 * r, r, 22, BLACK_A(120)); glass_rrect(lx, fieldY, 2 * r, 2 * r, r, lp ? RGBA(60, 56, 74, 240) : RGBA(34, 31, 44, 236), 0.2f, 0.02f, 0.6f);
+    gfx_shadow(lx, fieldY + 6, 2 * r, 2 * r, r, 22, BLACK_A(120)); glass_rrect(lx, fieldY, 2 * r, 2 * r, r, lp ? RGBA(72, 72, 74, 240) : RGBA(44, 44, 46, 236), 0.2f, 0.02f, 0.6f);
     if (on) gfx_ring(lx, fieldY, 2 * r, 2 * r, r, 2, col_alpha(ACC2, 0.8f));
     icon_draw("ph_link", lx + r - 22, cy - 22, 44, on ? (ACC2 | 0xff000000u) : WHITE_A(240)); hit_act(lx, fieldY, 2 * r, 2 * r, link_btn_act, 0, 0); }
 }
