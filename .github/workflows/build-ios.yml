@@ -1,6 +1,8 @@
 name: Build iOS IPA
 
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -29,7 +31,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        runner: [macos-15, macos-26]
+        runner: [macos-15]
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 120
     steps:
@@ -43,6 +45,9 @@ jobs:
             ~/origin-build/ios/deps
             ~/origin-build/ios/vlckit
           key: deps-v2-${{ matrix.runner }}-${{ hashFiles('tools/ios/build-deps.sh', 'tools/ios/sdl-scenes.patch', 'tools/dts/**', 'tools/dovi/**', 'tools/gopeed/**') }}
+
+      - name: Xcode 16.4 (the iOS 18 SDK, as the official build's older one: a newer SDK closes the app at launch)
+        run: sudo xcode-select -s /Applications/Xcode_16.4.app || ls /Applications | grep Xcode
 
       - name: Build
         run: bash tools/ci/build-ipa.sh
