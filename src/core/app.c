@@ -159,7 +159,7 @@ static const uint32_t ACCENTS[28][4] = {
   { 0xf97316, 0xfdba74, 0xfed7aa, 0xc2410c }, { 0xf59e0b, 0xfcd34d, 0xfde68a, 0xb45309 }, { 0xeab308, 0xfde047, 0xfef08a, 0xa16207 },
   { 0x84cc16, 0xbef264, 0xd9f99d, 0x4d7c0f }, { 0x22c55e, 0x86efac, 0xbbf7d0, 0x15803d }, { 0x10b981, 0x6ee7b7, 0xa7f3d0, 0x047857 },
   { 0x14b8a6, 0x5eead4, 0xb5f5ea, 0x0f766e }, { 0x06b6d4, 0x67e8f9, 0xcffafe, 0x0e7490 }, { 0x0ea5e9, 0x7dd3fc, 0xbae6fd, 0x0369a1 },
-  { 0x3b82f6, 0x93b4ff, 0xc4d6ff, 0x1d4ed8 }, { 0x6366f1, 0xa5b4fc, 0xc7d2fe, 0x4338ca },
+  { 0x0a84ff, 0x64aaff, 0xb4d4ff, 0x0060df } /* blue: iOS's systemBlue */, { 0x6366f1, 0xa5b4fc, 0xc7d2fe, 0x4338ca },
   { 0xb4a7ff, 0xd3cbff, 0xebe6ff, 0x8a79e6 }, { 0x9d4edd, 0xc28ff0, 0xe2c8f7, 0x6f2ca8 }, { 0xe0218a, 0xf27ab6, 0xf8bfdc, 0xa8166a },
   { 0xff6b6b, 0xffa3a3, 0xffd0d0, 0xd14b4b }, { 0xff9e7a, 0xffc2a8, 0xffe0d3, 0xd9774f }, { 0xd4a373, 0xe6c49f, 0xf3e1cc, 0xa97c4f },
   { 0x9aa63a, 0xc4cf72, 0xe3e8b8, 0x6e7726 }, { 0x3ddbb0, 0x8cefd4, 0xc8f7ea, 0x1fa985 }, { 0x2563eb, 0x7aa2f7, 0xbcd0fb, 0x1e40af },
@@ -204,7 +204,7 @@ static void accent_tick(float dt) {
   ACC = col_mix(accFrom[0], accTo[0], k); ACC2 = col_mix(accFrom[1], accTo[1], k); ACC3 = col_mix(accFrom[2], accTo[2], k); ACC_D = col_mix(accFrom[3], accTo[3], k); ACC_FG = col_mix(accFrom[4], accTo[4], k);
 }
 uint32_t acc_a(float a) { return col_alpha(ACC, a); }
-static const char *accent_mode(void) { const char *a = store_get("accent", "logo"); if (!strcmp(a, "duo")) a = "adaptive"; return a; }
+static const char *accent_mode(void) { const char *a = store_get("accent", "blue"); if (!strcmp(a, "duo")) a = "adaptive"; return a; }
 int accent_dynamic(void) { const char *a = accent_mode(); return !strcmp(a, "adaptive") || !strcmp(a, "logo"); }
 static const uint32_t *fixed_accent(void) { const char *a = accent_mode(); for (int i = 0; i < 28; i++) if (!strcmp(a, ACCENT_KEYS[i])) return ACCENTS[i]; return ACCENTS[0]; }
 /* a swatch made usable as an accent: its own hue and character, lightness/saturation brought into range */
