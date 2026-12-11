@@ -16,6 +16,8 @@ export GO="${GO:-$(command -v go)}"
 [ -x "$HOME/.cargo/bin/cargo" ] || curl -fsSL https://sh.rustup.rs | sh -s -- -y --profile minimal
 "$HOME/.cargo/bin/rustup" target add aarch64-apple-ios
 xcodebuild -version
+# libraries built with another Xcode: built again (the cache keeps them between builds)
+XV="$(xcodebuild -version | tr '\n' ' ')"; [ "$(cat "$P/ios/deps/.xcode" 2>/dev/null)" = "$XV" ] || { find "$P/ios/deps/lib" -mindepth 1 -maxdepth 1 ! -name sbengine.framework -exec rm -rf {} +; rm -rf "$P/ios/deps/include" "$P/ios/work"; mkdir -p "$P/ios/deps"; echo "$XV" > "$P/ios/deps/.xcode"; }
 
 dl() { curl -fsSL --retry 3 -o "$2" "$1"; }
 [ -f "$P/src/mbedtls-3.6.2.tar.bz2" ] || dl https://github.com/Mbed-TLS/mbedtls/releases/download/mbedtls-3.6.2/mbedtls-3.6.2.tar.bz2 "$P/src/mbedtls-3.6.2.tar.bz2"
