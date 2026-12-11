@@ -33,7 +33,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        runner: [macos-15]
+        runner: [macos-15, macos-15-intel]   # (two kinds of Mac: whichever is free first; the second skips publishing)
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 120
     steps:
