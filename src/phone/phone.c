@@ -321,7 +321,7 @@ void sheet_cover(float a) { int c = colOn; col_off(); gfx_rect(0, 0, SB_W, SB_H,
 static void sheet_glass(float top, int moving);
 float sheet_panel(float h, float a) {
   float m = 12, e = 1 - powf(1 - a, 3), pulled = pull.pos < 0 ? -pull.pos : 0, ch = h - INS_B + 10, y = sheet_top(ch, e, pulled);
-  float dimK = a * (1 - (pulled / (ch + 1)) * 0.8f); { int c = colOn; col_off(); gfx_rect(0, 0, SB_W, SB_H, BLACK_A((int)(130 * dimK))); hit_act(0, 0, SB_W, SB_H, dim_act, 0, 0); sheet_glass(y > 0 ? y : 0, a < 0.999f || pulled > 0.5f); if (c) col_on(); } lglass_old(m, y, SB_W - 2 * m, ch, 44, RGBA(20, 18, 28, 196)); hit_shield(m, y, SB_W - 2 * m, ch);
+  float dimK = a * (1 - (pulled / (ch + 1)) * 0.8f); { int c = colOn; col_off(); gfx_rect(0, 0, SB_W, SB_H, BLACK_A((int)(130 * dimK))); hit_act(0, 0, SB_W, SB_H, dim_act, 0, 0); sheet_glass(y > 0 ? y : 0, a < 0.999f || pulled > 0.5f); if (c) col_on(); } lglass_old(m, y, SB_W - 2 * m, ch, 58, RGBA(28, 28, 30, 200)); /* (iOS 26: a rounder sheet, neutral glass) */ hit_shield(m, y, SB_W - 2 * m, ch);
   dragFloor[cur] = nDrag[cur]; ph_drag_pull(0, 0, SB_W, SB_H, &pull); ph_drag_pull(m, y, SB_W - 2 * m, ch, &pull);
   if (!ph_tablet()) gfx_rrect(SB_W / 2 - 30, y + 14, 60, 6, 3, WHITE_A(70)); /* (its handle: a phone's; a tablet's card has none) */
   return y;
@@ -704,7 +704,7 @@ static void side_draw(float cy, float r) {
   float W = fminf(400, SB_W * 0.4f), m = 12, top = insT0 + 12, H = SB_H - INS_B - 12 - top, x = m - (W + m + 40) * (1 - k);
   gfx_rect(0, 0, SB_W, SB_H, BLACK_A((int)(100 * k))); hit_shield(0, 0, SB_W, SB_H); hit_act(0, 0, SB_W, SB_H, side_close, 0, 0); /* beside it: a tap puts it away, nothing under it moves */
   for (int a = 0; a < 2; a++) { sideBlock[a].max = 0; sideBlock[a].pos = 0; ph_drag(0, 0, SB_W, SB_H, &sideBlock[a], a); }
-  glass_band(0, SB_H); gfx_shadow(x, top + 14, W, H, 34, 50, BLACK_A((int)(110 * k))); lglass_old(x, top, W, H, 34, RGBA(20, 18, 28, 205)); hit_shield(x, top, W, H);
+  glass_band(0, SB_H); gfx_shadow(x, top + 14, W, H, 34, 50, BLACK_A((int)(110 * k))); lglass_old(x, top, W, H, 34, RGBA(28, 28, 30, 205)); hit_shield(x, top, W, H);
   { float lx = x - m + PAD + 2 * r + 20, ls = 40, lc = cy; /* the app's mark before its name: the purple disc with its play sign, no tile behind it */
     gfx_rrect_v(lx, lc - ls / 2, ls, ls, ls / 2, RGB(0x7B, 0x66, 0xFF), RGB(0x55, 0x3F, 0xE0)); icon_draw("p_play", lx + ls / 2 - ls * 0.27f, lc - ls * 0.3f, ls * 0.6f, WHITE_A(255)); lx += ls + 14;
     text_draw("Stremio Origin", lx, cy - text_line_height(F_BODY) / 2.0f, F_BODY, 800, TXT, -0.2f, x + W - lx - 10, ALIGN_LEFT); } /* (beside its button, which stays where it was) */

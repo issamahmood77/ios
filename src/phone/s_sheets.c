@@ -416,7 +416,7 @@ static void epd_draw(float a) { ph_fly_ready(&E.it);
   /* its colours: the app's own as the setting says (the show's when the accent follows the title: it is scoped to it while up) */
   uint32_t pal[4] = { ACC | 0xff000000u, ACC2 | 0xff000000u, ACC3 | 0xff000000u, ACC_D | 0xff000000u };
   uint32_t C0 = pal[0], C1 = pal[1], CD = pal[3], CF = (((C0 >> 16) & 255) * 0.299f + ((C0 >> 8) & 255) * 0.587f + (C0 & 255) * 0.114f) > 165 ? RGB(12, 12, 14) : WHITE_A(255);
-  float h = hT.v, y = sheet_panel_bare(h, a); uint32_t sh0 = RGBA(20, 18, 28, 255); float cardH = h - INS_B + 10;
+  float h = hT.v, y = sheet_panel_bare(h, a); uint32_t sh0 = RGBA(28, 28, 30, 255); float cardH = h - INS_B + 10;
   gfx_shadow(12, y + 10, SB_W - 24, cardH, 44, 40, BLACK_A(120)); gfx_rrect(12, y, SB_W - 24, cardH, 44, sh0); /* one card: its own ground, the same rounded corners all round */
   /* the head: the show's picture in the sheet's own rounded top, fading into it, its logo over it */
   { /* the head: the show's picture, sharp, filling the card's top edge to edge in its rounded shape, a little dimmed for
