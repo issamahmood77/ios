@@ -4,6 +4,8 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  schedule:
+    - cron: "*/30 * * * *"   # GitHub's Macs are often busy: try again until the newest commit has its IPA
 
 permissions:
   contents: write

@@ -110,11 +110,11 @@ float poster_grid(const ItemList *l, float y, HitFn focus, int tag, int focusedI
 }
 
 int button(float x, float y, float w, float h, const char *icon, const char *label, int kind, HitFn act, int a, int b) {
-  float pk = press_k(x, y, w, h), hv = pk > 0 ? 0 : ph_hover(x, y, w, h); int pr = pk > 0.3f; float k = 1 - 0.05f * pk + 0.02f * hv; gfx_scale_push(k, k, x + w / 2, y + h / 2); float r = 12; /* (the pointer over it: a little bigger and lighter) */
+  float pk = press_k(x, y, w, h), hv = pk > 0 ? 0 : ph_hover(x, y, w, h); int pr = pk > 0.3f; float k = 1 - 0.05f * pk + 0.02f * hv; gfx_scale_push(k, k, x + w / 2, y + h / 2); float r = h / 2; /* iOS 26: capsule buttons */ /* (the pointer over it: a little bigger and lighter) */
   if (kind == 1) { gfx_rrect(x, y, w, h, r, ACC); gfx_rrect_v(x, y, w, h, r, WHITE_A(50), WHITE_A(0)); }
   else if (kind == 2) gfx_rrect(x, y, w, h, r, pr ? WHITE_A(215) : WHITE_A(245));
   else if (kind == 3) { if (pr) gfx_rrect(x, y, w, h, r, WHITE_A(14)); }
-  else glass_rrect(x, y, w, h, r, pr ? RGBA(60, 56, 72, 230) : RGBA(46, 42, 58, 220), 0.14f, 0.02f, 0.5f);
+  else glass_rrect(x, y, w, h, r, pr ? RGBA(84, 84, 88, 230) : RGBA(58, 58, 62, 215), 0.14f, 0.02f, 0.5f); /* (iOS: neutral grey glass) */
   uint32_t fg = kind == 1 ? ACC_FG : kind == 2 ? RGB(12, 12, 14) : WHITE_A(240);
   float tw = label && *label ? text_width(label, F_BODY, 700, 0) : 0, iw = icon ? 36 : 0, g = icon && tw ? 12 : 0, cx = x + w / 2 - (iw + g + tw) / 2;
   if (icon) icon_draw(icon, cx, y + h / 2 - 18, 36, fg);

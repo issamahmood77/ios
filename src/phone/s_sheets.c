@@ -155,7 +155,7 @@ static void st_draw(float a) { ph_fly_ready(&S.it);
       { ph_glass_grab_still(k < 0.999f); gfx_opacity_push(k); ph_glass(0, 0, SB_W, SB_H, 0, RGBA(8, 7, 12, 150)); gfx_opacity_pop(); }
       gfx_opacity_push(k); hit_shield(0, 0, SB_W, SB_H); hit_act(0, 0, SB_W, SB_H, pop_close, 0, 0);
       gfx_scale_push(0.92f + 0.08f * k, 0.92f + 0.08f * k, SB_W / 2, my + mh / 2);
-      extern void ph_glass_grab_liquid(void); extern void ph_liquid_bubble(float x, float y, float w, float h, float r, float press); { extern void ph_liquid_sheet(float x, float y, float w, float h, float r, int moving); ph_liquid_sheet(mx, my, mw, mh, 40, k < 0.999f); } gfx_rrect(mx, my, mw, mh, 40, RGBA(22, 20, 30, 150)); gfx_ring(mx, my, mw, mh, 40, 1, WHITE_A(34));
+      extern void ph_glass_grab_liquid(void); extern void ph_liquid_bubble(float x, float y, float w, float h, float r, float press); { extern void ph_liquid_sheet(float x, float y, float w, float h, float r, int moving); ph_liquid_sheet(mx, my, mw, mh, 40, k < 0.999f); } gfx_rrect(mx, my, mw, mh, 40, RGBA(24, 24, 26, 150)); gfx_ring(mx, my, mw, mh, 40, 1, WHITE_A(34));
       text_draw(si.name, mx + 32, my + 30, F_BODY, 800, TXT, 0, mw - 64, ALIGN_START); if (si.title[0]) text_draw(si.title, mx + 32, my + 70, F_TINY + 1, 500, TXT3, 0, mw - 64, ALIGN_START);
       gfx_rect(mx + 28, my + 104, mw - 56, 1, WHITE_A(26)); /* (under its name) */
       for (int q = 0; q < n; q++) { float iy = my + 110 + q * ih; float pk = press_hv(mx + 12, iy, mw - 24, ih - 8); if (pk > 0) gfx_rrect(mx + 12, iy, mw - 24, ih - 8, 24, WHITE_A((int)(26 * pk)));

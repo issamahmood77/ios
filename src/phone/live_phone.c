@@ -39,7 +39,7 @@ extern int phGhost; int pplat_held(void);
 typedef struct { char url[512]; uint32_t c1, c2; int ok; double at; } Tint; /* at: when its colours were found (they fade in from then) */
 static Tint tints[256];
 static void tint_of(const char *url, uint32_t *c1, uint32_t *c2) {
-  *c1 = RGB(42, 36, 62); *c2 = RGB(16, 14, 24); if (!url || !*url) return;
+  *c1 = RGB(44, 44, 48); *c2 = RGB(16, 14, 24); if (!url || !*url) return;
   unsigned h = 2166136261u; for (const char *p = url; *p; p++) h = (h ^ (unsigned char)*p) * 16777619u; Tint *t = &tints[h & 255];
   if (t->ok && !strcmp(t->url, url)) { *c1 = t->c1; *c2 = t->c2; return; }
   Palette p; int r = img_palette(url, 64, 64, 1, &p); if (r == 0) return;

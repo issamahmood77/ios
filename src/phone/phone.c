@@ -507,7 +507,7 @@ static void lglass_old(float x, float y, float w, float h, float r, uint32_t tin
   if (phGhost && !phGhostGlass) { gfx_rrect(x, y, w, h, r, WHITE_A(10)); gfx_rrect(x, y, w, h, r, tint); gfx_rrect_v(x, y, w, h, r, WHITE_A(28), WHITE_A(4)); gfx_ring(x, y, w, h, r, 1.5f, WHITE_A(46)); return; } /* a page drawn under one being swiped: its glass would read a copy of another page (light blocks); plain, the same look */
   if (glassOk) { float u0, v0, u1, v1; glass_uv(x, y, w, h, &u0, &v0, &u1, &v1);
     gfx_image(glassOk == 2 ? picTex : glassOk == 3 ? gbP[0].tex : glassOk == 4 ? gbS[0].tex : gb[0].tex, x, y, w, h, r, WHITE_A(255), u0, v0, u1, v1); gfx_rrect(x, y, w, h, r, tint); }
-  else gfx_rrect(x, y, w, h, r, RGBA(30, 28, 40, 235));
+  else gfx_rrect(x, y, w, h, r, RGBA(30, 30, 32, 235));
   gfx_rrect_v(x, y, w, h, r, WHITE_A(28), WHITE_A(4));                /* light from the top, over the whole shape (a part of it with this corner breaks the curve) */
   gfx_ring(x, y, w, h, r, 1.5f, WHITE_A(46));                          /* the rim (one line: no second outline) */
 }

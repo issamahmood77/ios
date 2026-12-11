@@ -154,7 +154,7 @@ static void draw_pick(float a) {
 static void draw_pin(float a) {
   const Profile *p = profiles_get(W.mode == M_PIN && W.pinFor == PIN_SET ? W.edId : W.pinId); if (!p) { set_mode(M_PICK); return; }
   int tb = ph_tablet(); float kw = fminf(150, (SB_W - 2 * PAD - 40) / 3), kh = 104, cW = 3 * kw + 40 + 120, cH = 934, cX = SB_W / 2 - cW / 2, cY = fmaxf(56, (SB_H - cH) / 2); /* a tablet: the code on a card in the middle, as iPadOS's passcode */
-  if (tb) { gfx_shadow(cX, cY + 16, cW, cH, 44, 50, BLACK_A((int)(130 * a))); gfx_rrect(cX, cY, cW, cH, 44, RGBA(26, 22, 34, (int)(235 * a))); gfx_ring(cX, cY, cW, cH, 44, 1, WHITE_A((int)(26 * a))); }
+  if (tb) { gfx_shadow(cX, cY + 16, cW, cH, 44, 50, BLACK_A((int)(130 * a))); gfx_rrect(cX, cY, cW, cH, 44, RGBA(28, 28, 30, (int)(235 * a))); gfx_ring(cX, cY, cW, cH, 44, 1, WHITE_A((int)(26 * a))); }
   if (tb) round_btn(cX + 64, cY + 64, "ph_back", back_act, 0); else round_btn(PAD + 40, INS_T + 60, "ph_back", back_act, 0);
   float cy = tb ? cY + 215 : INS_T + 250, D = 170; double st = app_now() - W.shakeAt; FaceLife life; memset(&life, 0, sizeof life);
   if (st < 0.7) life.turn = sinf((float)st * 30) * (float)(1 - st / 0.7);
@@ -221,7 +221,7 @@ static void draw_edit(float a) {
 /* a tablet: the editor on a card in the middle (riding above the keyboard), the page's colour around it */
 static void draw_edit(float a);
 static void draw_edit_card(void) { static float edH = 1000; float cw = fminf(860, SB_W - 80), avail = SB_H - KB_H - 112, ch = fminf(edH, avail), cx = SB_W / 2 - cw / 2, cy = fmaxf(56, (SB_H - KB_H - ch) / 2);
-  gfx_shadow(cx, cy + 16, cw, ch, 44, 50, BLACK_A(130)); gfx_rrect(cx, cy, cw, ch, 44, RGBA(26, 22, 34, 235)); gfx_ring(cx, cy, cw, ch, 44, 1, WHITE_A(26));
+  gfx_shadow(cx, cy + 16, cw, ch, 44, 50, BLACK_A(130)); gfx_rrect(cx, cy, cw, ch, 44, RGBA(28, 28, 30, 235)); gfx_ring(cx, cy, cw, ch, 44, 1, WHITE_A(26));
   float sT = INS_T, sB = INS_B; INS_T = cy - 20; INS_B = SB_H - (cy + ch); gfx_clip_push(cx, cy, cw, ch); phone_pane_push(cx, cw); draw_edit(1); phone_pane_pop(); gfx_clip_pop(); INS_T = sT; INS_B = sB;
   edH = edEnd - cy + 30; hit_shield(0, 0, SB_W, cy); hit_shield(0, cy + ch, SB_W, SB_H - cy - ch); } /* (what scrolls out of the card takes no finger) */
 static void p_draw(void) {

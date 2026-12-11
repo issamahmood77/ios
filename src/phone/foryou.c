@@ -183,7 +183,7 @@ static const char *rq_art(const Item *it, char *buf, size_t cap) { if (it->backg
 /* one card at its place, upright (drawn into the target when carried) */
 static void rq_meta_in(cJSON *m, void *ud) { (void)m; (void)ud; } /* (the meta lands in its cache: the card reads it from there) */
 static void rq_face(int i, float px, float py, float pw, float ph, float dx, float dy, int stamp) {
-  char pb[200], pp[200]; GLuint t = img_get_shaped(rq_art(&rq[i], pb, sizeof pb), (int)pw, (int)ph, 26, 1); if (!t) t = img_get_shaped(rq_poster(&rq[i], pp, sizeof pp), (int)pw, (int)ph, 26, 1); if (!t || !ph_picture(t, px, py, pw, ph, 26, WHITE_A(255))) gfx_rrect(px, py, pw, ph, 26, RGB(28, 26, 36));
+  char pb[200], pp[200]; GLuint t = img_get_shaped(rq_art(&rq[i], pb, sizeof pb), (int)pw, (int)ph, 26, 1); if (!t) t = img_get_shaped(rq_poster(&rq[i], pp, sizeof pp), (int)pw, (int)ph, 26, 1); if (!t || !ph_picture(t, px, py, pw, ph, 26, WHITE_A(255))) gfx_rrect(px, py, pw, ph, 26, RGB(28, 28, 30));
   gfx_rrect_v(px, py, pw, ph * 0.3f, 26, BLACK_A(90), BLACK_A(0)); gfx_rrect_v(px, py + ph * 0.35f, pw, ph * 0.65f, 26, BLACK_A(0), BLACK_A(235)); /* its logo at its foot, on a shade (its name when it has none) */
   { const cJSON *mt = sb_meta_cached(rq[i].type, rq[i].id); static char asked[RATE_MAX][16]; if (!mt) { int k = i % RATE_MAX; if (strcmp(asked[k], rq[i].id)) { snprintf(asked[k], sizeof asked[k], "%s", rq[i].id); sb_meta(rq[i].type, rq[i].id, rq_meta_in, NULL); } } /* (its meta asked once: the card fills in as it comes) */
     char line[200] = "", ds[400] = ""; float fb = py + ph - 30; int ldesc = 0;
@@ -269,7 +269,7 @@ static void rq_draw(float a) {
     for (int k = 0; k < 5; k++) { float d = sz[k], cx = land ? bx + btnBig / 2 : bx + d / 2, cy = land ? cy0 + d / 2 : byc; int dis = k == 0 && !rqHN; uint32_t mc = k == 0 ? RGB(0xF5, 0xC5, 0x42) : k == 4 ? RGB(0x5A, 0xB4, 0xF0) : mk_col(HW[k] == -1 ? TASTE_NO : HW[k] == 2 ? TASTE_LOVE : TASTE_LIKE);
       float pk = press_k(cx - d / 2, cy - d / 2, d, d), l = fmaxf(lit[k], pk), s = 1 + 0.12f * l - 0.06f * pk;
       gfx_opacity_push(dis ? 0.35f : 1); gfx_scale_push(s, s, cx, cy);
-      gfx_shadow(cx - d / 2, cy - d / 2 + 8, d, d, d / 2, 18, BLACK_A(120)); gfx_circle(cx, cy, d / 2, RGBA(30, 28, 38, 240)); if (l > 0.004f) gfx_circle(cx, cy, d / 2 * (0.55f + 0.45f * l), col_alpha(mc, l)); /* (its colour fills it as the card goes its way) */
+      gfx_shadow(cx - d / 2, cy - d / 2 + 8, d, d, d / 2, 18, BLACK_A(120)); gfx_circle(cx, cy, d / 2, RGBA(30, 30, 32, 240)); if (l > 0.004f) gfx_circle(cx, cy, d / 2 * (0.55f + 0.45f * l), col_alpha(mc, l)); /* (its colour fills it as the card goes its way) */
       gfx_ring(cx - d / 2, cy - d / 2, d, d, d / 2, 1.5f, col_alpha(mc, 0.5f * (1 - l))); const char *ic = k == 0 ? "tm_undo" : k == 4 ? "tm_skip" : taste_mark_icon(HW[k] == -1 ? TASTE_NO : HW[k] == 2 ? TASTE_LOVE : TASTE_LIKE);
       float is = d * 0.44f; icon_draw(ic, cx - is / 2, cy - is / 2, is, l > 0.5f ? WHITE_A(255) : mc); gfx_scale_pop(); gfx_opacity_pop();
       if (!dis) hit_act(cx - d / 2 - 6, cy - d / 2 - 6, d + 12, d + 12, rq_btn, HW[k], 0);
@@ -290,7 +290,7 @@ static void of_draw(float a) {
   int nl = text_draw_wrapped(ofIt.name, tx, py + 18, tw, 3, F_H2 - 2, 800, TXT, -0.3f, ALIGN_START, 40); (void)nl;
   static const int MK[3] = { TASTE_LOVE, TASTE_LIKE, TASTE_NO }; float gap = 12, bw = (SB_W - 2 * PAD - 2 * gap) / 3, bh = 118, by = py + ph + 40;
   for (int k = 0; k < 3; k++) { float bx = PAD + k * (bw + gap); if (app_rtl()) bx = SB_W - bx - bw; float pk = press_k(bx, by, bw, bh); gfx_scale_push(1 - 0.04f * pk, 1 - 0.04f * pk, bx + bw / 2, by + bh / 2);
-    glass_rrect(bx, by, bw, bh, 28, k == 0 ? (ACC | 0xff000000u) : RGBA(40, 36, 52, 236), 0.2f, 0.02f, 0.6f); gfx_ring(bx, by, bw, bh, 28, 1, WHITE_A(28));
+    glass_rrect(bx, by, bw, bh, 28, k == 0 ? (ACC | 0xff000000u) : RGBA(44, 44, 46, 236), 0.2f, 0.02f, 0.6f); gfx_ring(bx, by, bw, bh, 28, 1, WHITE_A(28));
     uint32_t c = k == 0 ? ACC_FG : WHITE_A(235); icon_draw(taste_mark_icon(MK[k]), bx + bw / 2 - 21, by + 20, 42, c);
     text_draw(taste_mark_name(MK[k]), bx + bw / 2, by + bh - 24 - text_line_height(F_SMALL + 1) / 2.0f, F_SMALL + 1, 700, c, 0, bw - 16, ALIGN_CENTER);
     gfx_scale_pop(); hit_act(bx, by, bw, bh, of_pick, MK[k], 0); } }

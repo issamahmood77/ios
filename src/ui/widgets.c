@@ -252,7 +252,7 @@ void card_prep(CardPrep *cp, const Item *it, int wide, const char *artOverride) 
 /* Home's live row: each channel a round badge (its logo on a deep gradient of its own colours), All channels the one
    marked LIVE (the accent's gradient, the live mark, a red LIVE chip), so a live row reads at a glance */
 static void logo_tint(const char *url, uint32_t *c1, uint32_t *c2) {
-  typedef struct { char url[300]; uint32_t a, b; int ok; } TC; static TC tc[128]; *c1 = RGB(44, 38, 64); *c2 = RGB(16, 14, 24); if (!url || !*url) return;
+  typedef struct { char url[300]; uint32_t a, b; int ok; } TC; static TC tc[128]; *c1 = RGB(48, 48, 52); *c2 = RGB(16, 14, 24); if (!url || !*url) return;
   unsigned h = 2166136261u; for (const char *p = url; *p; p++) h = (h ^ (unsigned char)*p) * 16777619u; TC *t = &tc[h & 127];
   if (t->ok && !strcmp(t->url, url)) { *c1 = t->a; *c2 = t->b; return; }
   Palette p; int r = img_palette(url, 64, 64, 1, &p); if (!r) return; snprintf(t->url, sizeof t->url, "%s", url); t->ok = 1; t->a = *c1; t->b = *c2;
@@ -265,7 +265,7 @@ void card_draw_round(const Item *it, float x, float y, float d) {
   if (!strcmp(it->id, LIVE_ALL_ID)) { livewall_card(x, y, d, d, r, 0); return; } /* the one marked LIVE: the channels' own wall, panning */
   /* a channel: a soft dark glass disc, its logo large on it, a faint glow of the logo's own colour behind */
   const char *art = it->logo[0] ? it->logo : it->poster[0] ? it->poster : it->background; uint32_t c1, c2; logo_tint(art, &c1, &c2);
-  gfx_rrect(x, y, d, d, r, RGBA(26, 24, 36, 235)); gfx_rrect_v(x, y, d, d, r, col_alpha(c1, 0.55f), col_alpha(c2, 0.2f)); gfx_rrect_v(x, y, d, d, r, WHITE_A(16), WHITE_A(0));
+  gfx_rrect(x, y, d, d, r, RGBA(28, 28, 30, 235)); gfx_rrect_v(x, y, d, d, r, col_alpha(c1, 0.55f), col_alpha(c2, 0.2f)); gfx_rrect_v(x, y, d, d, r, WHITE_A(16), WHITE_A(0));
   float asp; GLuint t = art[0] ? img_get(art, (int)(d * 0.74f), (int)(d * 0.56f), &asp) : 0;
   if (t && asp > 0) { float lw = d * 0.7f, lh = lw / asp; if (lh > d * 0.54f) { lh = d * 0.54f; lw = lh * asp; } gfx_image(t, cx - lw / 2, cy - lh / 2, lw, lh, 0, WHITE_A(255), 0, 0, 1, 1); }
   else { /* no logo (yet): its initials on a colour of its own name, not text on black */
