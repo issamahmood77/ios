@@ -222,7 +222,7 @@ static float reviews_draw(float y) {
   if (R->ntiles) { int cols = tcols; float gap = 12, tw = (tcw - gap * (cols - 1)) / cols, th = 120;
     for (int i = 0; i < R->ntiles; i++) { float tx = tx0 + (i % cols) * (tw + gap), ty = y + (i / cols) * (th + gap), k = pop_k(pi++, ty); const RevTile *t = &R->tiles[i]; uint32_t c = src_col(t->src);
       pop_begin(k, tx + tw / 2, ty + th / 2); gfx_rrect(tx, ty, tw, th, 22, SURF); gfx_rrect_v(tx, ty, tw, th, 22, col_alpha(c | 0xff000000u, 0.16f), col_alpha(c | 0xff000000u, 0.02f)); gfx_ring(tx, ty, tw, th, 22, 1, col_alpha(c | 0xff000000u, 0.35f));
-      gfx_clip_push(tx, ty, tw, th); src_logo(t->src, tx + 18, ty + 32, 30); gfx_clip_pop(); text_draw(t->val, tx + 20, ty + 58, F_H1 - 4, 800, TXT, -0.6f, tw - 30, ALIGN_START); (void)c; pop_end(); }
+      gfx_clip_push(tx, ty, tw, th); src_logo(t->src, tx + 18, ty + 32, 30); gfx_clip_pop(); text_draw(t->val, tx + 20, ty + 58, F_H1 - 4, 700, TXT, -0.6f, tw - 30, ALIGN_START); (void)c; pop_end(); }
     y += ((R->ntiles + cols - 1) / cols) * (th + gap) + 10; if (side) y = fmaxf(y, yS + sh + 18); }
   /* the awards */
   { const char *aw = js_str(D.meta, "awards", ""); if (*aw) { float k = pop_k(pi++, y); pop_begin(k, SB_W / 2, y + 30); icon_draw("d_award", PAD, y + 4, 34, RGB(0xf5, 0xc5, 0x18)); int n = text_draw_wrapped(aw, PAD + 48, y + 4, cw - 48, 3, F_SMALL + 1, 500, WHITE_A(200), 0, ALIGN_START, 30); pop_end(); y += n * 30 + 24; } }
@@ -353,7 +353,7 @@ static void draw(void) { ph_fly_ready(&D.it);
     int logoReady = lt && asp > 0, wait = logo && *logo && !lt && !img_failed(logo) && app_now() - openAt < 2.5; /* the logo is waited for (never the name first, then the logo over it) */ tween_to(&la, logoReady || !wait ? 1 : 0, 0.35f, EASE_CSS_EASE); tween_tick(&la, phDt);
     gfx_opacity_push(la.v);
     if (logoReady) { float w = lw, h = w / asp; if (h > lh) { h = lh; w = h * asp; } snprintf(SL.url, sizeof SL.url, "%s", logo); SL.tex = lt; SL.x = PAD; SL.y = y + lh - h; SL.w = w; SL.h = h; SL.a = la.v; SL.on = 1; } /* (drawn last, as the one logo that docks at the top: sticky_logo) */
-    else if (!wait) text_draw_wrapped(D.it.name, PAD, y + lh - 2 * 54, SB_W - 2 * PAD, 2, F_H1, 800, TXT, -0.6f, ALIGN_START, 54);
+    else if (!wait) text_draw_wrapped(D.it.name, PAD, y + lh - 2 * 54, SB_W - 2 * PAD, 2, F_H1, 700, TXT, -0.6f, ALIGN_START, 54);
     gfx_opacity_pop(); y += lh + 16;
     tween_to(&ma, D.it.metaLine[0] || D.genres[0] ? 1 : 0, 0.35f, EASE_CSS_EASE); tween_tick(&ma, phDt); gfx_opacity_push(ma.v);
     if (D.it.metaLine[0]) meta_line_draw(&D.it, PAD, y, F_SMALL + 1, WHITE_A(215)); y += 36;

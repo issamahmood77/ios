@@ -45,7 +45,7 @@ void ph_leave_tick(void) { extern void ph_leave_done(const Item *it, int act); f
   for (int i = 0; i < 8; i++) if (LV[i].id[0] && app_now() - LV[i].at > 1.5) LV[i].id[0] = 0; } /* (kept a moment after: the list rebuilt without it, no jump back) */
 void card_at(const Item *it, float x, float y, float w, float h, int wide, int label, unsigned long long key, int pressed) {
   if (x > SB_W || x + w < 0 || y > SB_H || y + h < 0) return;
-  int coll = !strcmp(it->type, "collection"); float hold = pressed && !coll ? app_hold_progress() : 0, r = wide ? 12 : 14; if (!pressed && press_k(x, y, w, h) > 0.2f) pressed = 1; /* (a collection: no hold's glow, it has no menu) */
+  int coll = !strcmp(it->type, "collection"); float hold = pressed && !coll ? app_hold_progress() : 0, r = wide ? 22 : 18; /* (iOS: rounder cards, as the TV app) */ if (!pressed && press_k(x, y, w, h) > 0.2f) pressed = 1; /* (a collection: no hold's glow, it has no menu) */
   if (coll && pressed) x += app_card_shake_dx(); /* (held anyway: a short soft shake) */
   int kf = !pressed && ph_kb_focus(x, y, w, h); float hv = pressed || kf ? 0 : ph_hover(x, y, w, h); /* the keyboard's focus: lifted as on the TV; the pointer over it: a softer lift, a little light (never a glow) */
   if (hv > 0.002f) { float s = 1 + 0.035f * hv; gfx_scale_push(s, s, x + w / 2, y + h / 2); gfx_shadow(x, y + 12, w, h, r, 30, BLACK_A((int)(120 * hv))); }
@@ -240,5 +240,5 @@ float ph_fit_px(const char *t, float px, int weight, float track, float maxW) { 
 /* a tablet: an empty page's sign in a soft disc, its name and a line under it, in the middle (as Downloads' own) */
 void ph_empty(float cy, const char *icon, const char *title, const char *sub) { float t = (float)app_now(), bob = sinf(t * 2.2f) * 8, pul = 1 + 0.04f * sinf(t * 2.2f + 1), w = fminf(SB_W - 2 * PAD, 900);
   gfx_circle(SB_W / 2, cy, 84 * pul, col_alpha(ACC, 0.22f)); gfx_ring(SB_W / 2 - 84 * pul, cy - 84 * pul, 168 * pul, 168 * pul, 84 * pul, 1.5f, col_alpha(ACC2 | 0xff000000u, 0.4f)); icon_draw(icon, SB_W / 2 - 42, cy - 42 + bob, 84, ACC3);
-  if (title && title[0]) text_draw(title, SB_W / 2, cy + 128, F_H2 - 2, 800, TXT, -0.2f, w, ALIGN_CENTER);
+  if (title && title[0]) text_draw(title, SB_W / 2, cy + 128, F_H2 - 2, 700, TXT, -0.2f, w, ALIGN_CENTER);
   if (sub && sub[0]) text_draw_wrapped(sub, SB_W / 2, cy + (title && title[0] ? 190 : 128), w - 40, 4, F_BODY, 500, TXT2, 0, ALIGN_CENTER, 34); }

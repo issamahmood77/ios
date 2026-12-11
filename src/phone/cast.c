@@ -652,7 +652,7 @@ static void pad_hex_draw(float y, float cw) {
   if (wrong && !code[0]) text_draw(T("Wrong code, try again"), SB_W / 2, y + 42, F_SMALL, 600, RGB(0xef, 0x8f, 0x8a), 0, cw, ALIGN_CENTER);
   float by = y + 92, bh = 108, gap = 12, bw = (cw - 5 * gap) / 6; if (bw > 92) bw = 92; float gx = SB_W / 2 - (6 * bw + 5 * gap) / 2;
   for (int k = 0; k < 6; k++) { float x = gx + k * (bw + gap); int has = (int)strlen(code) > k, cur = k == (int)strlen(code); gfx_rrect(x, by, bw, bh, 20, WHITE_A(has ? 22 : 10)); gfx_ring(x, by, bw, bh, 20, has || cur ? 2 : 1, has || cur ? col_alpha(ACC2, 0.8f) : WHITE_A(24));
-    if (has) { char d[2] = { code[k], 0 }; text_draw(d, x + bw / 2, by + bh / 2 - text_line_height(F_H1) / 2.0f, F_H1, 800, TXT, 0, 0, ALIGN_CENTER); } }
+    if (has) { char d[2] = { code[k], 0 }; text_draw(d, x + bw / 2, by + bh / 2 - text_line_height(F_H1) / 2.0f, F_H1, 700, TXT, 0, 0, ALIGN_CENTER); } }
   if (sent) spinner(SB_W / 2, by + bh + 40, 14);
   float ky = by + bh + 80, kw = (cw - 3 * 14) / 4, kh = 86; static const char *K = "123A456B789CD0EF";
   for (int q = 0; q < 17; q++) { int r = q / 4, c = q % 4; float x = PAD + c * (kw + 14), yy = ky + r * (kh + 14); if (q == 16) { x = PAD + 3 * (kw + 14); } int d = q == 16 ? -1 : (K[q] <= '9' ? K[q] - '0' : K[q] - 'A' + 10);
@@ -668,15 +668,15 @@ static void pad_draw(int md, float y, float cw) {
   else if (md == PAD_IP) text_draw(T("On the TV: Settings, Network, Wi-Fi, Advanced"), SB_W / 2, y + 42, F_SMALL, 500, TXT3, 0, cw, ALIGN_CENTER);
   float by = y + 92, bh = 108;
   if (md == PAD_CODE) { float bw = 92, gx = SB_W / 2 - (4 * bw + 3 * 18) / 2; for (int k = 0; k < 4; k++) { float x = gx + k * (bw + 18); int has = (int)strlen(code) > k, cur = k == (int)strlen(code); gfx_rrect(x, by, bw, bh, 22, WHITE_A(has ? 22 : 10)); gfx_ring(x, by, bw, bh, 22, has || cur ? 2 : 1, has || cur ? col_alpha(ACC2, 0.8f) : WHITE_A(24));
-      if (has) { char d[2] = { code[k], 0 }; text_draw(d, x + bw / 2, by + bh / 2 - text_line_height(F_H1) / 2.0f, F_H1, 800, TXT, 0, 0, ALIGN_CENTER); } } }
-  else { gfx_rrect(PAD, by, cw, bh, 26, WHITE_A(12)); gfx_ring(PAD, by, cw, bh, 26, 2, col_alpha(ACC2, 0.7f)); float tw = text_draw(code, SB_W / 2, by + bh / 2 - text_line_height(F_H1) / 2.0f, F_H1, 800, TXT, 2, cw - 40, ALIGN_CENTER);
+      if (has) { char d[2] = { code[k], 0 }; text_draw(d, x + bw / 2, by + bh / 2 - text_line_height(F_H1) / 2.0f, F_H1, 700, TXT, 0, 0, ALIGN_CENTER); } } }
+  else { gfx_rrect(PAD, by, cw, bh, 26, WHITE_A(12)); gfx_ring(PAD, by, cw, bh, 26, 2, col_alpha(ACC2, 0.7f)); float tw = text_draw(code, SB_W / 2, by + bh / 2 - text_line_height(F_H1) / 2.0f, F_H1, 700, TXT, 2, cw - 40, ALIGN_CENTER);
     if (fmod(now_s(), 1.0) < 0.55) gfx_rect(SB_W / 2 + tw / 2 + 4, by + 30, 3, bh - 60, ACC2); }
   if (sent) spinner(SB_W / 2, by + bh + 40, 14);
   float ky = by + bh + 80, kw = (cw - 2 * 16) / 3, kh = 86;
   for (int r = 0; r < 4; r++) for (int c = 0; c < 3; c++) { int d = r < 3 ? r * 3 + c + 1 : c == 1 ? 0 : c == 2 ? -1 : (md == PAD_IP ? -4 : -2); if (d == -2) continue; float x = PAD + c * (kw + 16), yy = ky + r * (kh + 14);
     int pr = ph_pressed(x, yy, kw, kh); gfx_rrect(x, yy, kw, kh, kh / 2, WHITE_A(pr ? 40 : 14));
     if (d >= 0) { char t2[2] = { (char)('0' + d), 0 }; text_draw(t2, x + kw / 2, yy + kh / 2 - text_line_height(F_H2) / 2.0f, F_H2, 700, TXT, 0, 0, ALIGN_CENTER); }
-    else if (d == -4) text_draw(".", x + kw / 2, yy + kh / 2 - text_line_height(F_H1) / 2.0f, F_H1, 800, TXT, 0, 0, ALIGN_CENTER); else icon_draw("ph_back", x + kw / 2 - 22, yy + kh / 2 - 22, 44, WHITE_A(220));
+    else if (d == -4) text_draw(".", x + kw / 2, yy + kh / 2 - text_line_height(F_H1) / 2.0f, F_H1, 700, TXT, 0, 0, ALIGN_CENTER); else icon_draw("ph_back", x + kw / 2 - 22, yy + kh / 2 - 22, 44, WHITE_A(220));
     hit_act(x, yy, kw, kh, digit_act, d, 0); }
   if (md != PAD_CODE) { float oy = ky + 4 * (kh + 14) + 10, ow = md == PAD_IP ? (cw - 16) / 2 : cw; if (md == PAD_IP) button(PAD, oy, ow, 80, NULL, T("Cancel"), 0, ip_close, 0, 0); button(md == PAD_IP ? PAD + ow + 16 : PAD, oy, ow, 80, NULL, md == PAD_IP ? T("Add") : T("OK"), 1, digit_act, -3, 0); } }
 static void sh_draw(float a) {
@@ -687,7 +687,7 @@ static void sh_draw(float a) {
   if (shH < 0 || a < 0.05f) shH = want; shH += (want - shH) * clampf(phDt * 14, 0, 1); float h = shH, y = glass_sheet(h, a);
   float in = ease_apply(EASE_OUT, clampf(a, 0, 1)); gfx_opacity_push(in);
   /* the head: the cast sign, its title, refresh; one line, centred on the same height */
-  float hy = y + 70; text_draw(T("Cast to TV"), PAD, hy - text_line_height(F_H2 - 4) / 2.0f, F_H2 - 4, 800, TXT, -0.3f, cw - 90, ALIGN_START); /* its title, on the refresh's line */
+  float hy = y + 70; text_draw(T("Cast to TV"), PAD, hy - text_line_height(F_H2 - 4) / 2.0f, F_H2 - 4, 700, TXT, -0.3f, cw - 90, ALIGN_START); /* its title, on the refresh's line */
   if (pk2 > 0.01f && lastMd >= 0) { gfx_opacity_push(pk2); gfx_offset_push(0, 24 * (1 - pk2)); if (lastMd == PAD_HEX) pad_hex_draw(y + 140, cw); else pad_draw(lastMd, y + 140, cw); gfx_offset_pop(); gfx_opacity_pop(); }
   if (md >= 0 && pk2 > 0.99f) { gfx_opacity_pop(); return; }
   if (pk2 < 0.99f) gfx_opacity_push(1 - pk2); else { gfx_opacity_pop(); return; }
@@ -800,7 +800,7 @@ static void rm_ch_pick(int i, int b) { (void)b; int n = live_lineup_n(); if (i <
 static void rm_ch(int d, int b) { (void)b; int n = live_lineup_n(); if (n < 2) return; int c = -1; for (int i = 0; i < n; i++) { const LiveCh *l = live_lineup_item(i); if (l && !strcmp(l->id, castId)) c = i; } if (c < 0) c = live_lineup_cur(); if (c < 0) c = 0; rm_ch_pick(((c + d) % n + n) % n, 0); }
 static void rm_ch_btn(float x, float cy, float r, int sd) { int ok = live_lineup_n() > 1; if (!ok) gfx_opacity_push(0.35f); rm_btn(x, cy, r, NULL, 0, 0, ok ? rm_ch : NULL, sd); float k = 1 - 0.07f * press_k(x - r, cy - r, 2 * r, 2 * r), is = r * 1.3f; gfx_scale_push(k, k, x, cy); icon_draw_rot("p_next", x - is / 2, cy - is / 2, is, WHITE_A(240), sd < 0 ? 180 : 0); gfx_scale_pop(); if (!ok) gfx_opacity_pop(); }
 static Scroll rmChS;
-static void rm_channels(float y, float h) { float cw = SB_W - 2 * PAD; { float r = 28, cx = PAD + r, cy = y + 40; rm_btn(cx, cy, r, "ph_back", 30, 0, rm_view, 0); text_draw(T("Channels"), cx + r + 20, cy - text_line_height(F_H2 - 6) / 2.0f, F_H2 - 6, 800, TXT, -0.2f, cw - 2 * r - 20, ALIGN_START); }
+static void rm_channels(float y, float h) { float cw = SB_W - 2 * PAD; { float r = 28, cx = PAD + r, cy = y + 40; rm_btn(cx, cy, r, "ph_back", 30, 0, rm_view, 0); text_draw(T("Channels"), cx + r + 20, cy - text_line_height(F_H2 - 6) / 2.0f, F_H2 - 6, 700, TXT, -0.2f, cw - 2 * r - 20, ALIGN_START); }
   float top = y + 96, bot = y + h - 20, rh = 92; int n = live_lineup_n(); gfx_clip_push(0, top, SB_W, bot - top); ph_drag(0, top, SB_W, bot - top, &rmChS, 1); scroll_tick(&rmChS); float ry = top - rmChS.pos;
   for (int i = 0; i < n; i++, ry += rh + 10) { if (ry + rh < top - 10 || ry > bot + 10) continue; const LiveCh *c = live_lineup_item(i); if (!c) continue; int on = !strcmp(c->id, castId), pr = ph_pressed(PAD, ry, cw, rh);
     gfx_rrect(PAD, ry, cw, rh, rh / 2, on ? col_alpha(ACC, 0.26f) : WHITE_A(pr ? 26 : 10)); if (on) gfx_ring(PAD, ry, cw, rh, rh / 2, 1.5f, col_alpha(ACC2, 0.75f));
@@ -944,7 +944,7 @@ static void rm_draw(float a) {
   static Tween idT; tween_to(&idT, idle ? 1 : 0, 0.4f, EASE_WEB); tween_tick(&idT, phDt); float ik = idT.v;
   /* nothing plays: the TV's home, the app's glows drifting under its name */
   if (ik > 0.001f) { float cy0 = y + head, ch = idleH; gfx_opacity_push(ik); orbs_step(&rmOrbs, phDt, 1, 1, 2.6f); gfx_rrect(x0, cy0, cw, ch, 30, WHITE_A(8)); orbs_draw_in(&rmOrbs, 0.85f, x0, cy0, cw, ch, 30); gfx_ring(x0, cy0, cw, ch, 30, 1, WHITE_A(22));
-    icon_draw("ph_cast_on", SB_W / 2 - 30, cy0 + ch / 2 - 62, 60, WHITE_A(230)); text_draw(name, SB_W / 2, cy0 + ch / 2 + 14, F_H2 - 4, 800, WHITE_A(240), -0.2f, cw - 60, ALIGN_CENTER); gfx_opacity_pop(); }
+    icon_draw("ph_cast_on", SB_W / 2 - 30, cy0 + ch / 2 - 62, 60, WHITE_A(230)); text_draw(name, SB_W / 2, cy0 + ch / 2 + 14, F_H2 - 4, 700, WHITE_A(240), -0.2f, cw - 60, ALIGN_CENTER); gfx_opacity_pop(); }
   if (ik < 0.999f) { gfx_opacity_push(1 - ik);
   /* what plays: its picture, its logo (or name), a spinner while it starts */
   float ay = y + head; const cJSON *mt = castId[0] ? sb_meta_cached(castType, castId) : NULL;
@@ -984,7 +984,7 @@ static void rm_draw(float a) {
       const char *lg = js_str(mt, "logo", lch ? lch->logo : ""); float asp = 0; GLuint lt = lg[0] ? img_get(lg, (int)(tlw * 0.6f), 90, &asp) : 0;
       float ty = ay + 24; /* its name at the top: the logo (else the name), then the episode or the year */
       if (lt && asp > 0) { float lh2 = fminf(60, artH * 0.17f), lw2 = lh2 * asp; if (lw2 > tlw * 0.6f) { lw2 = tlw * 0.6f; lh2 = lw2 / asp; } gfx_image(lt, bx0, ty, lw2, lh2, 0, WHITE_A(255), 0, 0, 1, 1); ty += lh2 + 8; }
-      else if (title[0]) { float lh = text_line_height(F_H2 - 4); text_draw(title, bx0, ty, F_H2 - 4, 800, WHITE_A(250), -0.3f, tlw, ALIGN_START); ty += lh + 4; }
+      else if (title[0]) { float lh = text_line_height(F_H2 - 4); text_draw(title, bx0, ty, F_H2 - 4, 700, WHITE_A(250), -0.3f, tlw, ALIGN_START); ty += lh + 4; }
       if (rm_live()) { const char *lv = T("LIVE"); float lw3 = text_width(lv, F_TINY, 800, 0.6f) + 26, lh3 = 34; gfx_rrect(bx0, ty + 2, lw3, lh3, 8, RGB(0xe5, 0x2d, 0x27)); text_draw(lv, bx0 + 13, ty + 2 + lh3 / 2 - text_line_height(F_TINY) / 2.0f, F_TINY, 800, WHITE_A(255), 0.6f, 0, ALIGN_LEFT); } /* (a channel: LIVE, red, as the player's corner) */
       else if (sub[0]) text_draw(sub, bx0, ty, F_SMALL, 700, WHITE_A(225), 0, tlw, ALIGN_START);
       /* play and the jumps, in the picture's middle (between its name and the stream), as a player's */
@@ -1001,7 +1001,7 @@ static void rm_draw(float a) {
         icon_draw("ph_film", pxx + 16, pyy + ph / 2 - 14, 28, WHITE_A(235)); text_draw(pc, pxx + 16 + 28 + 8, pyy + ph / 2 - text_line_height(F_TINY) / 2.0f, F_TINY, 700, WHITE_A(240), 0, 0, ALIGN_LEFT); gfx_opacity_pop(); p2pW += (pw2 + 10) * pwA.v; } }
     if (!strcmp(ts, "choosing") || !strcmp(ts, "loading") || !strcmp(ts, "error")) { float sh = 44, sx2 = x0 + cw - 20 - sh / 2 - p2pW; gfx_circle(sx2, ay + 20 + sh / 2, sh / 2, BLACK_A(150)); if (strcmp(ts, "error")) spinner(sx2, ay + 20 + sh / 2, 10); else gfx_circle(sx2, ay + 20 + sh / 2, 7, RGB(0xef, 0x8f, 0x8a)); }
     ay += artH + 24; }
-  else { text_draw(title, x0, ay + 4, F_H2 - 4, 800, TXT, -0.2f, cw, ALIGN_START); ay += 64; }
+  else { text_draw(title, x0, ay + 4, F_H2 - 4, 700, TXT, -0.2f, cw, ALIGN_START); ay += 64; }
   /* a channel: no bar (nothing to seek), its catalog and the line-up to pick from */
   if (rm_live()) { float by = ay + 20, cy = by + 14; const char *cat = live_catalog_of(castId); gfx_circle(x0 + 8, cy, 6, RGB(0xe5, 0x2d, 0x27)); text_draw(cat && *cat ? cat : T("LIVE"), x0 + 24, cy - text_line_height(F_SMALL - 1) / 2.0f, F_SMALL - 1, 700, TXT2, 0, cw - 220, ALIGN_START);
     if (live_lineup_n() > 1) { const char *lb = T("Channels"); float pw = text_width(lb, F_SMALL - 1, 700, 0) + 44, ph = 56, px = x0 + cw - pw, py = cy - ph / 2, pk = press_k(px, py, pw, ph); gfx_scale_push(1 - 0.06f * pk, 1 - 0.06f * pk, px + pw / 2, cy);

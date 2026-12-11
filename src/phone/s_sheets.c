@@ -82,7 +82,7 @@ static void st_draw(float a) { ph_fly_ready(&S.it);
   /* the title: its logo, else its name */
   { char lb[600]; const char *lg = sb_logo_of(&S.it, lb, sizeof lb); float lw = SB_W * 0.62f, lh = !dlMode && strchr(S.vid, ':') ? 92 : 120, asp = 0; /* (an episode: a little smaller, its Watched pill under it never touches it) */ GLuint t = lg && *lg ? img_get(lg, (int)lw, (int)lh, &asp) : 0;
     if (t && asp > 0) { float w = lh * asp, hh = lh; if (w > lw) { w = lw; hh = w / asp; } gfx_image(t, SB_W / 2 - w / 2, y + 40 + (lh - hh) / 2, w, hh, 0, WHITE_A(255), 0, 0, 1, 1); }
-    else text_draw(S.it.name, SB_W / 2, y + 40 + lh / 2 - text_line_height(F_H1) / 2.0f, F_H1, 800, TXT, -0.4f, cw, ALIGN_CENTER); }
+    else text_draw(S.it.name, SB_W / 2, y + 40 + lh / 2 - text_line_height(F_H1) / 2.0f, F_H1, 700, TXT, -0.4f, cw, ALIGN_CENTER); }
   { static char w[200]; static Tween wA; static double openAt; if (stFresh) { w[0] = 0; tween_set(&wA, 0); openAt = app_now(); } int waitOn = !S.done && S.pending > 0 && app_now() - openAt > 1.2; /* (said once the wait is noticed, as the TV: a quick answer never flashes it) */
     if (waitOn) { char n1[12]; snprintf(n1, 12, "%d", S.pending); snprintf(w, sizeof w, "%s", S.pending == 1 ? T("1 add-on left") : T1("{n} add-ons left", "n", n1)); } tween_to(&wA, waitOn ? 1 : 0, 0.35f, EASE_CSS_EASE); tween_tick(&wA, phDt); if (wA.v < 0.01f) w[0] = 0; /* (the waiting words fade out as the last addon answers; kept as they were meanwhile) */
     char line[400]; snprintf(line, sizeof line, "%s%s%s%s%s", dlMode ? T("Choose what to download") : "", dlMode && (S.ep[0] || w[0]) ? "  \xc2\xb7  " : "", S.ep, S.ep[0] && w[0] ? "  \xc2\xb7  " : "", w); int epPill = !dlMode && strchr(S.vid, ':'); /* an episode: its line at the left, the Watched pill at its right (never over the logo) */
@@ -235,10 +235,10 @@ static void on_mage(const Rating *r, void *ud) { if ((unsigned)(uintptr_t)ud != 
    story at its top, then what can be done */
 static int mLift; /* the popover beside a card held: that card drawn lifted out of the dim */
 static void m_pop(float a, const cJSON *mm, const Item *full, const char *desc) {
-  float x0 = 12 + 30, tw = SB_W - 2 * x0, rowH = 84, ty0 = 34; int nl = text_wrap_count(M.it.name, tw, 2, F_H2 - 2, 800, -0.3f); float hd = ty0 + nl * 40 + 8 + (M.it.epName[0] ? 32 + 6 : 0) + (full->metaLine[0] || mAge[0] ? 44 : 0) + (desc[0] ? 3 * 30 + 6 : 0) + 18;
+  float x0 = 12 + 30, tw = SB_W - 2 * x0, rowH = 84, ty0 = 34; int nl = text_wrap_count(M.it.name, tw, 2, F_H2 - 2, 700, -0.3f); float hd = ty0 + nl * 40 + 8 + (M.it.epName[0] ? 32 + 6 : 0) + (full->metaLine[0] || mAge[0] ? 44 : 0) + (desc[0] ? 3 * 30 + 6 : 0) + 18;
   float hmax = SB_H - 32 - INS_T * 0, list = M.n * rowH; if (hd + list + 16 > hmax) list = hmax - hd - 16; float h = hd + list + 16 + INS_B - 10, y = sheet_panel(h, a); static Scroll mv; static double mvAt; if (mvAt != M.openAt) { mvAt = M.openAt; mv.pos = 0; mv.vel = 0; }
   float r[4]; if (mLift && ph_sheet_anchored(r) && r[2] > 4) { int wide = r[2] > r[3] * 1.2f; gfx_shadow(r[0], r[1] + 10, r[2], r[3], fabsf(r[2] - r[3]) < 4 ? r[2] / 2 : wide ? 12 : 14, 30, BLACK_A(150)); if (live_type(M.it.type) && fabsf(r[2] - r[3]) < 4) card_draw_round(&M.it, r[0], r[1], r[2]); else card_draw_wh(&M.it, r[0], r[1], r[2], r[3], wide, 0, 1); } /* (the card held, out of the dim) */
-  float ty = y + ty0; text_draw_wrapped(M.it.name, x0, ty, tw, 2, F_H2 - 2, 800, TXT, -0.3f, ALIGN_START, 40); ty += nl * 40 + 8;
+  float ty = y + ty0; text_draw_wrapped(M.it.name, x0, ty, tw, 2, F_H2 - 2, 700, TXT, -0.3f, ALIGN_START, 40); ty += nl * 40 + 8;
   if (M.it.epName[0]) { text_draw(M.it.epName, x0, ty, F_SMALL + 1, 700, TXT2, 0, tw, ALIGN_START); ty += 38; }
   if (full->metaLine[0] || mAge[0]) { float mx = x0; if (mAge[0]) { float bw = text_width(mAge, F_SMALL, 800, 0) + 24; gfx_ring(mx, ty, bw, 40, 10, 1.5f, WHITE_A(170)); text_draw(mAge, mx + 12, ty + 20 - text_line_height(F_SMALL) / 2.0f, F_SMALL, 800, WHITE_A(225), 0, 0, ALIGN_LEFT); mx += bw + 14; } if (full->metaLine[0]) meta_line_draw(full, mx, ty + 4, F_SMALL, WHITE_A(210)); ty += 44; }
   if (desc[0]) { text_draw_wrapped(desc, x0, ty, tw, 3, F_SMALL, 400, WHITE_A(195), 0, ALIGN_START, 30); ty += 3 * 30 + 6; }
@@ -259,7 +259,7 @@ static void m_draw(float a) { ph_fly_ready(&M.it);
   const char *pu = sb_poster_of(&M.it, buf, sizeof buf); GLuint t = pu && *pu ? img_get_shaped(pu, (int)pw, (int)ph, 18, 2) : 0;
   if (live_type(M.it.type)) { gfx_shadow(PAD, y + top + 8, pw, pw, pw / 2, 24, BLACK_A(120)); card_draw_round(&M.it, PAD, y + top, pw); } /* a channel: its round badge */
   else { gfx_shadow(PAD, y + top + 8, pw, ph, 18, 24, BLACK_A(120)); if (!t || !ph_picture(t, PAD, y + top, pw, ph, 18, WHITE_A(255))) ph_box(PAD, y + top, pw, ph, 18); }
-  float ty = y + top + 6; int nl = text_draw_wrapped(M.it.name, tx, ty, tw, 3, F_H2 - 2, 800, TXT, -0.3f, ALIGN_START, 40); ty += nl * 40 + 14;
+  float ty = y + top + 6; int nl = text_draw_wrapped(M.it.name, tx, ty, tw, 3, F_H2 - 2, 700, TXT, -0.3f, ALIGN_START, 40); ty += nl * 40 + 14;
   if (M.it.epName[0]) { int n2 = text_draw_wrapped(M.it.epName, tx, ty, tw, 2, F_SMALL + 1, 700, TXT2, 0, ALIGN_START, 32); ty += n2 * 32 + 10; }
   if (full.metaLine[0]) { meta_line_draw(&full, tx, ty, F_SMALL, WHITE_A(210)); ty += 40; }
   { const cJSON *g; char gs[160] = ""; int k = 0; cJSON_ArrayForEach(g, js_arr(mm, "genres")) if (cJSON_IsString(g) && k < 3) { size_t l = strlen(gs); snprintf(gs + l, sizeof gs - l, "%s%s", k ? "  \xc2\xb7  " : "", g->valuestring); k++; }
@@ -333,7 +333,7 @@ static void wn_draw(float a) {
   int sup = welcome_support_url()[0] != 0, gh = welcome_github_url()[0] != 0; const float FH = 96;
   float cwT = SB_W - 2 * PAD - 52 - 22, rows = 0; for (int i = 0; i < WN.n; i++) { int nl = WN.x[i][0] ? text_wrap_count(T(WN.x[i]), cwT, 3, F_SMALL, 500, 0) : 0; rows += 52 + (nl > 1 ? 30 * (nl - 1) : 0) + (nl ? 18 : 0) + 30; } /* (each as tall as its words: a line or two, never cut) */
   float h = 160 + rows + 30 + FH + INS_B + 30; if (h > SB_H - INS_T - 40) h = SB_H - INS_T - 40; float y = sheet_panel(h, a), cw = SB_W - 2 * PAD;
-  text_draw(T("What\xe2\x80\x99s new"), PAD + 4, y + 52, F_H1, 800, TXT, -0.5f, 0, ALIGN_START);
+  text_draw(T("What\xe2\x80\x99s new"), PAD + 4, y + 52, F_H1, 700, TXT, -0.5f, 0, ALIGN_START);
   { float pw = text_width(WN.ver, F_SMALL, 700, 0) + 32, ph = 44, px = SB_W - PAD - pw, py = y + 52 + text_line_height(F_H1) / 2.0f - ph / 2; /* its version, a quiet pill */
     gfx_rrect(px, py, pw, ph, ph / 2, WHITE_A(16)); gfx_ring(px, py, pw, ph, ph / 2, 1, WHITE_A(30)); text_draw(WN.ver, px + pw / 2, py + ph / 2 - text_line_height(F_SMALL) / 2.0f, F_SMALL, 700, TXT2, 0, 0, ALIGN_CENTER); }
   static Scroll wnV; float fy = y + h - INS_B - 30 - FH + 8, lt = y + 150, lb = fy - 24, ry = y + 166, ry0 = ry; /* the list: it scrolls when the screen is short (sideways) */
@@ -428,7 +428,7 @@ static void epd_draw(float a) { ph_fly_ready(&E.it);
     if (!ph_tablet()) gfx_rrect(SB_W / 2 - 30, y + 14, 60, 6, 3, WHITE_A(170)); /* (a tablet's card: no handle) */
     float lw = SB_W * 0.5f, lh = 86, asp = 0; GLuint lt = E.logo[0] ? img_get(E.logo, (int)lw, (int)lh, &asp) : 0; float ly = y + 54;
     if (lt && asp > 0) { float w = lh * asp, h2 = lh; if (w > lw) { w = lw; h2 = w / asp; } gfx_shadow(SB_W / 2 - w / 2, ly + (lh - h2) / 2 + 6, w, h2, 8, 30, BLACK_A(90)); gfx_image(lt, SB_W / 2 - w / 2, ly + (lh - h2) / 2, w, h2, 0, WHITE_A(255), 0, 0, 1, 1); }
-    else text_draw_wrapped(E.it.name, SB_W / 2, ly + 14, cw, 2, F_H2, 900, TXT, -0.4f, ALIGN_CENTER, 40);
+    else text_draw_wrapped(E.it.name, SB_W / 2, ly + 14, cw, 2, F_H2, 700, TXT, -0.4f, ALIGN_CENTER, 40);
     text_draw(T("Download episodes"), SB_W / 2, ly + lh + 22, F_SMALL, 700, WHITE_A(190), 0.3f, 0, ALIGN_CENTER); }
   float cy = y + hh;
   if (!E.ready) { spinner(SB_W / 2, cy + 150, 22); return; }
@@ -509,10 +509,10 @@ static void sup_pick(int a, int b) { (void)b; supportcard_choose(a); }
 static void sup_draw(float a) {
   const char *sup = welcome_support_url(), *gh = welcome_github_url(); int nr = (sup[0] ? 1 : 0) + (gh[0] ? 1 : 0); const float RH = 96, cw = SB_W - 2 * PAD;
   const char *tt = T("Enjoying Stremio Origin?"), *ln = T("One person makes it in their spare time. Support or a star keeps it going.");
-  int n1 = text_wrap_count(tt, cw - 40, 3, F_H2, 800, -0.3f), n2 = text_wrap_count(ln, cw - 60, 4, F_SMALL + 1, 500, 0); if (n1 < 1) n1 = 1; if (n2 < 1) n2 = 1;
+  int n1 = text_wrap_count(tt, cw - 40, 3, F_H2, 700, -0.3f), n2 = text_wrap_count(ln, cw - 60, 4, F_SMALL + 1, 500, 0); if (n1 < 1) n1 = 1; if (n2 < 1) n2 = 1;
   float lw = cw - 60; if (n2 > 1) while (lw > 200 && text_wrap_count(ln, lw - 12, 4, F_SMALL + 1, 500, 0) == n2) lw -= 12; /* (its lines even: never one word alone on the last) */
   float words = 46 + n1 * 42 + 12 + n2 * 32, h = words + 30 + nr * RH + 28 + 84 + 10 + 64 + 18 + INS_B, y = sheet_panel(h, a);
-  float ty = y + 46; text_draw_wrapped(tt, SB_W / 2, ty, cw - 40, 3, F_H2, 800, TXT, -0.3f, ALIGN_CENTER, 42); ty += n1 * 42 + 12;
+  float ty = y + 46; text_draw_wrapped(tt, SB_W / 2, ty, cw - 40, 3, F_H2, 700, TXT, -0.3f, ALIGN_CENTER, 42); ty += n1 * 42 + 12;
   text_draw_wrapped(ln, SB_W / 2, ty, lw, 4, F_SMALL + 1, 500, TXT2, 0, ALIGN_CENTER, 32); ty += n2 * 32 + 30;
   /* the links: grouped as in Settings, the icon quiet, the page's sign at the end */
   if (nr) { gfx_rrect(PAD, ty, cw, nr * RH, 26, WHITE_A(9)); gfx_ring(PAD, ty, cw, nr * RH, 26, 1, WHITE_A(16)); int r = 0;
@@ -535,10 +535,10 @@ static int crOpen, crAnswered;
 static void cr_pick(int a, int b) { (void)b; if (crAnswered) return; crAnswered = 1; crashrep_answer(a); pplat_haptic_k(a > 0 ? HK_POP : HK_TICK, 0.7f); if (a > 0) toast(T("Sent to the developer"), 2200, NULL); ph_sheet_close(); }
 static void cr_draw(float a) {
   const float cw = SB_W - 2 * PAD; const char *tt = T("Stremio Origin closed unexpectedly"), *ln = T("Send crash reports by themselves? Only what led to the crash, sealed so only the developer can read it, and deleted after 30 days.");
-  int n1 = text_wrap_count(tt, cw - 40, 3, F_H2, 800, -0.3f), n2 = text_wrap_count(ln, cw - 60, 5, F_SMALL + 1, 500, 0); if (n1 < 1) n1 = 1; if (n2 < 1) n2 = 1;
+  int n1 = text_wrap_count(tt, cw - 40, 3, F_H2, 700, -0.3f), n2 = text_wrap_count(ln, cw - 60, 5, F_SMALL + 1, 500, 0); if (n1 < 1) n1 = 1; if (n2 < 1) n2 = 1;
   float lw = cw - 60; if (n2 > 1) while (lw > 200 && text_wrap_count(ln, lw - 12, 5, F_SMALL + 1, 500, 0) == n2) lw -= 12; /* (its lines even) */
   float h = 46 + n1 * 42 + 12 + n2 * 32 + 34 + 84 + 12 + 84 + 10 + 64 + 18 + INS_B, y = sheet_panel(h, a), ty = y + 46;
-  text_draw_wrapped(tt, SB_W / 2, ty, cw - 40, 3, F_H2, 800, TXT, -0.3f, ALIGN_CENTER, 42); ty += n1 * 42 + 12;
+  text_draw_wrapped(tt, SB_W / 2, ty, cw - 40, 3, F_H2, 700, TXT, -0.3f, ALIGN_CENTER, 42); ty += n1 * 42 + 12;
   text_draw_wrapped(ln, SB_W / 2, ty, lw, 5, F_SMALL + 1, 500, TXT2, 0, ALIGN_CENTER, 32); ty += n2 * 32 + 34;
   { const char *s1 = T("Send reports"), *s2 = T("Not now"); float bw = fminf(cw, fmaxf(360, fmaxf(text_width(s1, F_BODY, 700, 0), text_width(s2, F_BODY, 700, 0)) + 120));
     pill_btn(SB_W / 2 - bw / 2, ty, bw, 80, s1, 1, cr_pick, 1, 0); ty += 84 + 12; pill_btn(SB_W / 2 - bw / 2, ty, bw, 80, s2, 0, cr_pick, 0, 0); ty += 84 + 10; }

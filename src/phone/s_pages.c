@@ -203,7 +203,7 @@ static void dl_cast_act(int i, int b) { (void)b; if (dl_hold_ended() && b != 1) 
 static void dli_draw(float a) { const Dl *d = ph_dl_get(dlInfo); if (!d) { ph_sheet_close(); return; } float h = SB_H * 0.74f, y0 = sheet_panel(h, a), cw = SB_W - 2 * PAD;
   ph_drag(0, y0 + 30, SB_W, h - 30, &dliV, 1); scroll_tick(&dliV); gfx_clip_push(0, y0 + 24, SB_W, h - 24); float y = y0 + 44 - dliV.pos;
   /* its name and episode; then boxes: the addon and its name for the stream, the stream's own lines, the file */
-  int nl = text_draw_wrapped(d->name, PAD, y, cw, 2, F_H2, 800, TXT, -0.3f, ALIGN_START, 44); y += nl * 44 + 4;
+  int nl = text_draw_wrapped(d->name, PAD, y, cw, 2, F_H2, 700, TXT, -0.3f, ALIGN_START, 44); y += nl * 44 + 4;
   { char st[200]; char sz[32] = ""; if (d->size > 0) bytes_s((double)d->size, sz, sizeof sz); snprintf(st, sizeof st, "%s%s%s%s%s", d->ep, d->ep[0] ? "  \xc2\xb7  " : "", st_word(d->state), sz[0] ? "  \xc2\xb7  " : "", sz); text_draw(st, PAD, y, F_SMALL, 600, TXT2, 0, cw, ALIGN_START); y += 50; }
   if (d->state == DL_DONE) { button(PAD, y, cw, 80, "ph_cast", T("Play on TV"), 1, dl_cast_act, dlInfo, 1); y += 100; }
   if (!d->info[0]) { y += info_box(PAD, y, cw, NULL, T("No details kept for this download."), F_SMALL, 500, TXT2, 3, 32) + 14; }
@@ -360,7 +360,7 @@ static void dl_draw(void) {
       gfx_opacity_pop(); gfx_clip_pop(); y += (th + 18) * k; } }
   if (!n) { float cy = INS_T + 88 + (SB_H - INS_T - 88 - INS_B - BAR_H) * 0.38f - dlV.pos;
     { float t = (float)app_now(), bob = sinf(t * 2.2f) * 8, pul = 1 + 0.04f * sinf(t * 2.2f + 1); gfx_circle(SB_W / 2, cy, 84 * pul, col_alpha(ACC, 0.22f)); gfx_ring(SB_W / 2 - 84 * pul, cy - 84 * pul, 168 * pul, 168 * pul, 84 * pul, 1.5f, col_alpha(ACC2 | 0xff000000u, 0.4f)); icon_draw("ph_down", SB_W / 2 - 42, cy - 42 + bob, 84, ACC3); }
-    text_draw(T("Nothing downloaded yet"), SB_W / 2, cy + 128, F_H2 - 2, 800, TXT, -0.2f, SB_W - 2 * PAD, ALIGN_CENTER);
+    text_draw(T("Nothing downloaded yet"), SB_W / 2, cy + 128, F_H2 - 2, 700, TXT, -0.2f, SB_W - 2 * PAD, ALIGN_CENTER);
     text_draw_wrapped(T("Use Download on a film or an episode: it plays here without a connection."), SB_W / 2, cy + 190, SB_W - 2 * PAD - 40, 4, F_BODY, 500, TXT2, 0, ALIGN_CENTER, 34); y = cy + 300; }
   int shown = 0, col = 0, cols = two ? 2 : 1; float rowH = 0, cgap = 24; static float lastW, lastH; dcAnim = tb; dcSnap = SB_W != lastW || SB_H != lastH; lastW = SB_W; lastH = SB_H; /* (turned or resized: every card straight to its new place) */
   dcW = two ? (SB_W - 2 * PAD - cgap) / 2 : -1;
@@ -487,7 +487,7 @@ static void q_draw_tab(void) {
   float y = top + 8 - Q.v.pos; gfx_clip_push(0, fieldY + fh / 2, SB_W, SB_H);
   if (qLink[0] && !qLinkHint) y += link_card(fx, y + 10, fw); /* (a link: its card alone, as on the phone) */
   else if (!Q.q[0]) { int rn = rec_n(); /* nothing typed: the recent searches, else what it finds */
-    if (rn) { text_draw(T("Recent"), fx, y, F_H2 - 2, 800, TXT, -0.3f, fw - 200, ALIGN_START); g_q_link(fx + fw, y - 6, T("Clear"), rec_clear); y += 64;
+    if (rn) { text_draw(T("Recent"), fx, y, F_H2 - 2, 700, TXT, -0.3f, fw - 200, ALIGN_START); g_q_link(fx + fw, y - 6, T("Clear"), rec_clear); y += 64;
       for (int i = 0; i < rn; i++) { float rh = 80, pr = ph_pressed(fx, y, fw - 90, rh); if (pr) gfx_rrect(fx - 12, y, fw + 24, rh, 18, WHITE_A(16));
         icon_draw("ph_search", fx + 4, y + rh / 2 - 18, 36, WHITE_A(110)); text_draw(rec_get(i), fx + 60, y + rh / 2 - text_line_height(F_BODY) / 2.0f, F_BODY, 500, TXT, 0, fw - 160, ALIGN_START);
         icon_draw("ph_x", fx + fw - 40, y + rh / 2 - 16, 32, WHITE_A(press_hv(fx + fw - 80, y, 92, rh) > 0.3f ? 230 : 110)); if (i < rn - 1) gfx_rect(fx + 60, y + rh, fw - 60, 1, WHITE_A(18));
@@ -529,14 +529,14 @@ static void q_draw(void) {
   { int ord[MAXQ], no = 0, used[MAXQ] = { 0 }; for (int i = 0; i < Q.nd; i++) if (!used[i]) for (int j = i; j < Q.nd; j++) if (!used[j] && !strcmp(Q.defs[j].type, Q.defs[i].type)) { used[j] = 1; ord[no++] = j; }
     for (int o = 0; o < no; o++) { int i = ord[o]; if (Q.res[i].n <= 0) continue; char t[200]; snprintf(t, sizeof t, "%s", Q.defs[i].title); int words = 0; for (char *c = t; *c; c++) if (*c != ' ' && *c != '.' && (unsigned char)*c != 0xc2 && (unsigned char)*c != 0xb7 && *c != '-') { words = 1; break; }
       if (!words) { const char *ty = Q.defs[i].type; snprintf(t, sizeof t, "%s", !strcmp(ty, "collection") ? T("Collections") : !strcmp(ty, "movie") ? T("Movies") : !strcmp(ty, "series") ? T("Series") : !strcmp(ty, "tv") || !strcmp(ty, "channel") ? T("Channels") : ty); if (t[0] >= 'a' && t[0] <= 'z') t[0] -= 32; }
-      if (t[0]) { text_draw(t, PAD, y, F_H2 - 2, 800, TXT, -0.3f, SB_W - 2 * PAD, ALIGN_START); y += 52; }
+      if (t[0]) { text_draw(t, PAD, y, F_H2 - 2, 700, TXT, -0.3f, SB_W - 2 * PAD, ALIGN_START); y += 52; }
       y += poster_grid(&Q.res[i], y, q_focus, i, Q.fr == i ? Q.fi : -1) + 20; } }
   if (Q.q[0] && Q.asked && Q.got < Q.nd) spinner(SB_W / 2, y + 50, 20);
   if (qLink[0] && !qLinkHint) y += link_card(PAD, y + 10, SB_W - 2 * PAD);
   else if (!Q.q[0]) { float iy = top + (fieldY - top) * 0.35f; icon_draw("ph_search", SB_W / 2 - 50, iy, 100, WHITE_A(40)); text_draw_wrapped(T("Films, series and people, from your addons."), SB_W / 2, iy + 130, SB_W - 4 * PAD, 3, F_BODY, 500, TXT2, 0, ALIGN_CENTER, 34); }
   else if (Q.asked && Q.got >= Q.nd) { int any = 0; /* (none asked at all: said too, never a blank page) */ for (int i = 0; i < Q.nd; i++) any += Q.res[i].n; if (!any) text_draw(T("None found"), PAD, y + 10, F_BODY, 500, TXT2, 0, 0, ALIGN_START); }
   Q.v.max = y + Q.v.pos - fieldY + 40;
-  { float th = INS_T + 88; gfx_rect(0, 0, SB_W, th, col_alpha(PAGE | 0xff000000u, 0.6f)); text_draw(T("Search"), PAD, INS_T + 44 - text_line_height(F_H2) / 2.0f, F_H2, 800, TXT, -0.3f, 0, ALIGN_START); }
+  { float th = INS_T + 88; gfx_rect(0, 0, SB_W, th, col_alpha(PAGE | 0xff000000u, 0.6f)); text_draw(T("Search"), PAD, INS_T + 44 - text_line_height(F_H2) / 2.0f, F_H2, 700, TXT, -0.3f, 0, ALIGN_START); }
   if (Q.editing && KB_H > 0) hit_act(0, 0, SB_W, SB_H, close_act, 0, 0); /* typing: a tap anywhere else puts the keyboard away and goes back to the page */
   /* the bottom: the page fades under it, suggestions rise above the field, nearest the thumb first */
   gfx_rrect_v(0, fieldY - 100, SB_W, SB_H - fieldY + 100, 0, col_alpha(PAGE | 0xff000000u, 0), col_alpha(PAGE | 0xff000000u, 0.95f));

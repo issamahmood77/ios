@@ -125,7 +125,7 @@ static void draw_pick(float a) {
   int n = profiles_count(); float D = D_PICK();
   float ca = W.chosen[0] ? fmaxf(0, 1 - (float)(app_now() - W.chooseAt) / 0.28f) : 1; ca = ca * ca * (3 - 2 * ca); /* (a face chosen: everything but it goes together, smoothly) */
   float ty = INS_T + 120; if (tab_row(n + (n < PROF_MAX))) { float cx, cy, d; ph_whos_tile(0, &cx, &cy, &d); ty = cy - d / 2 - 150; } /* (a tablet: the question just over the row) */
-  text_draw(T("Who's watching?"), SB_W / 2, ty - 24 * (1 - ca), ph_tablet() ? F_H1 + 10 : F_H1, 800, col_alpha(TXT, a * ca), -0.4f, SB_W - 2 * PAD, ALIGN_CENTER);
+  text_draw(T("Who's watching?"), SB_W / 2, ty - 24 * (1 - ca), ph_tablet() ? F_H1 + 10 : F_H1, 700, col_alpha(TXT, a * ca), -0.4f, SB_W - 2 * PAD, ALIGN_CENTER);
   if (W.from && ca > 0.01f) { gfx_opacity_push(ca); round_btn(PAD + 40, INS_T + 60, "ph_x", back_act, 0); gfx_opacity_pop(); }
   int tot = n + (n < PROF_MAX);
   int NF = tab_row(tot) ? F_BODY + 4 : F_BODY; /* (a tablet's bigger faces: their names a little bigger) */
@@ -159,7 +159,7 @@ static void draw_pin(float a) {
   float cy = tb ? cY + 215 : INS_T + 250, D = 170; double st = app_now() - W.shakeAt; FaceLife life; memset(&life, 0, sizeof life);
   if (st < 0.7) life.turn = sinf((float)st * 30) * (float)(1 - st / 0.7);
   face_draw(W.pinFor == PIN_SET ? W.seed : p->seed, W.pinFor == PIN_SET ? W.pal : p->pal, SB_W / 2, cy, D, st < 0.7 ? &life : NULL, a);
-  char nm[64]; profiles_short(W.pinFor == PIN_SET ? W.name : p->name, nm, sizeof nm); text_draw(nm, SB_W / 2, cy + D / 2 + 20, F_H2, 800, col_alpha(TXT, a), 0, SB_W - 2 * PAD, ALIGN_CENTER);
+  char nm[64]; profiles_short(W.pinFor == PIN_SET ? W.name : p->name, nm, sizeof nm); text_draw(nm, SB_W / 2, cy + D / 2 + 20, F_H2, 700, col_alpha(TXT, a), 0, SB_W - 2 * PAD, ALIGN_CENTER);
   float dy = cy + D / 2 + 100; for (int i = 0; i < 4; i++) { float x = SB_W / 2 + (i - 1.5f) * 48; if (i < W.nd) gfx_circle(x, dy, 11, col_alpha(TXT, a)); else gfx_ring(x - 11, dy - 11, 22, 22, 11, 2.5f, WHITE_A((int)(120 * a))); }
   double wait = W.pinFor == PIN_SET ? 0 : profiles_pin_wait(); float ka = wait > 0 ? 0.35f : 1;
   if (wait > 0) { char s[16]; snprintf(s, sizeof s, "%d", (int)ceil(wait)); text_draw(s, SB_W / 2, dy + 34, F_BODY, 700, col_alpha(TXT2, a), 0, 0, ALIGN_CENTER); }

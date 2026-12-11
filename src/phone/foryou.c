@@ -64,7 +64,7 @@ static void pill(float bx, float y, float w, float ph, int md, int on, int big, 
   gfx_scale_pop(); hit_act(bx, y, w, ph, chip_act, i, 0); }
 static float chips_draw(float y) { /* For you fixed at the start; the moods scroll on their own beside it, fading into it as they pass under (no edge) */
   const float bigH = 74, ph = 56, gap = 10; int rtl = app_rtl(), fi = -1; for (int i = 0; i < npch; i++) if (pch[i] == TMD_FORYOU) fi = i;
-  float bw = text_width(T("For you"), F_H2 - 6, 800, -0.3f) + 26 + 36 + 10 + 28, bx = rtl ? SB_W - PAD - bw : PAD; int fon = fyM.chosen < 0 || fyM.chosen == TMD_FORYOU;
+  float bw = text_width(T("For you"), F_H2 - 6, 700, -0.3f) + 26 + 36 + 10 + 28, bx = rtl ? SB_W - PAD - bw : PAD; int fon = fyM.chosen < 0 || fyM.chosen == TMD_FORYOU;
   float w[TMD_N], tot = 0, E = PAD + bw, mx0 = E + 30, my = y + (bigH - ph) / 2; for (int i = 0; i < npch; i++) { w[i] = pch[i] == TMD_FORYOU ? 0 : text_width(taste_moment_name(pch[i]), F_SMALL + 1, 700, 0) + 20 + 26 + 10 + 22; if (w[i] > 0) tot += w[i] + gap; }
   float room = SB_W - mx0; chipS.max = tot - gap + PAD - room; if (chipS.max < 0) chipS.max = 0; scroll_tick(&chipS); ph_drag(rtl ? 0 : E, y, SB_W - E, bigH, &chipS, 0);
   gfx_clip_push(E, y - 8, SB_W - E, bigH + 16); float x = mx0 - chipS.pos;
@@ -223,7 +223,7 @@ static void rq_draw(float a) {
   if (land) { px = SB_W * 0.34f - pw / 2; } /* (sideways: the card to the left of the middle, the buttons beside it) */
   gfx_opacity_push(e); gfx_offset_push(0, pullY);
   { float hy = top + 4; gfx_rrect(SB_W / 2 - 30, hy, 60, 6, 3, WHITE_A(110)); /* the handle, and what it means */
-    text_draw(T("Rate a few"), SB_W / 2, hy + (land ? 22 : 30), land ? F_H2 - 6 : F_H2 - 2, 800, WHITE_A(255), -0.2f, SB_W - 2 * PAD, ALIGN_CENTER); }
+    text_draw(T("Rate a few"), SB_W / 2, hy + (land ? 22 : 30), land ? F_H2 - 6 : F_H2 - 2, 700, WHITE_A(255), -0.2f, SB_W - 2 * PAD, ALIGN_CENTER); }
   if (rqAt >= rqN) { /* all done: a heart pops in, then it goes by itself */
     static double endAt; static int endFor = -1; if (rqEndReset) { rqEndReset = 0; endFor = -1; } if (endFor != rqN) { endFor = rqN; endAt = app_now(); }
     float u = clampf((float)((app_now() - endAt) / 0.35), 0, 1), q = u - 1, pop = 1 + 1.7f * q * q * q + 0.7f * q * q, cy = SB_H * 0.45f;
@@ -287,7 +287,7 @@ static void of_draw(float a) {
   { float fx, fy, x0, y0; int hl; if (ofOpen && app_now() - ofAt > 10 && !ph_finger(&fx, &fy, &x0, &y0, &hl)) { ofOpen = 0; ph_sheet_close(); } } /* (untouched: it goes) */
   const float pw = 120, ph = 180; float h = 46 + ph + 40 + 150 + INS_B, y = sheet_panel(h, a), px = PAD, py = y + 46, tx = px + pw + 28, tw = SB_W - PAD - tx;
   GLuint t = ofIt.poster[0] ? img_get_shaped(ofIt.poster, (int)pw, (int)ph, 16, 1) : 0; gfx_shadow(px, py + 8, pw, ph, 16, 24, BLACK_A(120)); if (!t || !ph_picture(t, px, py, pw, ph, 16, WHITE_A(255))) ph_box(px, py, pw, ph, 16);
-  int nl = text_draw_wrapped(ofIt.name, tx, py + 18, tw, 3, F_H2 - 2, 800, TXT, -0.3f, ALIGN_START, 40); (void)nl;
+  int nl = text_draw_wrapped(ofIt.name, tx, py + 18, tw, 3, F_H2 - 2, 700, TXT, -0.3f, ALIGN_START, 40); (void)nl;
   static const int MK[3] = { TASTE_LOVE, TASTE_LIKE, TASTE_NO }; float gap = 12, bw = (SB_W - 2 * PAD - 2 * gap) / 3, bh = 118, by = py + ph + 40;
   for (int k = 0; k < 3; k++) { float bx = PAD + k * (bw + gap); if (app_rtl()) bx = SB_W - bx - bw; float pk = press_k(bx, by, bw, bh); gfx_scale_push(1 - 0.04f * pk, 1 - 0.04f * pk, bx + bw / 2, by + bh / 2);
     glass_rrect(bx, by, bw, bh, 28, k == 0 ? (ACC | 0xff000000u) : RGBA(44, 44, 46, 236), 0.2f, 0.02f, 0.6f); gfx_ring(bx, by, bw, bh, 28, 1, WHITE_A(28));

@@ -155,8 +155,8 @@ static void ad_draw(float a) {
   int dl = ds[0] ? text_wrap_count(ds, SB_W - 2 * PAD, 5, F_SMALL + 1, 400, 0) : 0; int rows = 1 + (conf[0] ? 1 : 0) + (prot ? 0 : 1);
   float h = 310 + dl * 31 + 30 + rows * RH + INS_B + 40; if (h > SB_H - INS_T - 20) h = SB_H - INS_T - 20; float y = sheet_panel(h, a); /* (every row in: Remove was below the card) */
   { const char *lg = js_str(mf, "logo", ""); float ls = 96; GLuint t = lg[0] ? img_get_shaped(lg, (int)ls, (int)ls, 24, 2) : 0; /* its own logo, else its first letter */
-    if (!t || !ph_picture(t, SB_W / 2 - ls / 2, y + 40, ls, ls, 24, WHITE_A(255))) { gfx_rrect(SB_W / 2 - ls / 2, y + 40, ls, ls, 24, col_alpha(ACC, 0.35f)); char c1[4] = { nm[0] ? nm[0] : '?', 0 }; text_upper(c1, sizeof c1); text_draw(c1, SB_W / 2, y + 40 + ls / 2 - text_line_height(F_H1) / 2.0f, F_H1, 900, ACC3, 0, 0, ALIGN_CENTER); } }
-  text_draw(nm, SB_W / 2, y + 156, F_H2, 800, TXT, -0.2f, SB_W - 2 * PAD, ALIGN_CENTER); if (ver[0]) { char v[40]; snprintf(v, sizeof v, "v%s", ver); text_draw(v, SB_W / 2, y + 204, F_SMALL, 700, TXT3, 0, 0, ALIGN_CENTER); }
+    if (!t || !ph_picture(t, SB_W / 2 - ls / 2, y + 40, ls, ls, 24, WHITE_A(255))) { gfx_rrect(SB_W / 2 - ls / 2, y + 40, ls, ls, 24, col_alpha(ACC, 0.35f)); char c1[4] = { nm[0] ? nm[0] : '?', 0 }; text_upper(c1, sizeof c1); text_draw(c1, SB_W / 2, y + 40 + ls / 2 - text_line_height(F_H1) / 2.0f, F_H1, 700, ACC3, 0, 0, ALIGN_CENTER); } }
+  text_draw(nm, SB_W / 2, y + 156, F_H2, 700, TXT, -0.2f, SB_W - 2 * PAD, ALIGN_CENTER); if (ver[0]) { char v[40]; snprintf(v, sizeof v, "v%s", ver); text_draw(v, SB_W / 2, y + 204, F_SMALL, 700, TXT3, 0, 0, ALIGN_CENTER); }
   float ty = y + 250; if (dl) { text_draw_wrapped(ds, SB_W / 2, ty, SB_W - 2 * PAD, 5, F_SMALL + 1, 400, TXT2, 0, ALIGN_CENTER, 31); ty += dl * 31; } ty += 30;
   grp(ty, rows); float ry = ty;
   { char lb[160]; const Profile *pp = profiles_on() && profiles_count() > 1 ? profiles_get(profiles_active()) : NULL; if (pp) { char nm[64]; profiles_short(pp->name, nm, sizeof nm); snprintf(lb, sizeof lb, "%s", T1("On for {name}", "name", nm)); } else snprintf(lb, sizeof lb, "%s", T("On on this phone")); /* (each profile its own addons: the switch says whose) */
@@ -170,7 +170,7 @@ static const PhSheet adSheet = { ad_draw, NULL, NULL };
 static void add_paste(int a, int b) { (void)a; (void)b; char *c = SDL_GetClipboardText(); if (!c || !*c) { toast(T("Copy an addon\xe2\x80\x99s link first"), 2200, NULL); SDL_free(c); return; } toast(T("Adding the addon\xe2\x80\xa6"), 1500, NULL); sb_addon_install(c, ad_done, NULL); SDL_free(c); ph_sheet_close(); }
 static void add_find(int a, int b) { (void)a; (void)b; if (!pplat_open_url("https://stremio-addons.net")) toast("stremio-addons.net", 2500, NULL); }
 static void add_draw(float a) { float h = 520 + INS_B, y = sheet_panel(h, a);
-  text_draw(T("Add an addon"), PAD, y + 46, F_H2, 800, TXT, -0.2f, 0, ALIGN_START);
+  text_draw(T("Add an addon"), PAD, y + 46, F_H2, 700, TXT, -0.2f, 0, ALIGN_START);
   text_draw_wrapped(T("Copy the link of an addon (its manifest.json, or the stremio:// link of an install button), then paste it here."), PAD, y + 104, SB_W - 2 * PAD, 4, F_SMALL + 1, 500, TXT2, 0, ALIGN_START, 31);
   button(PAD, y + 250, SB_W - 2 * PAD, 84, "ph_plus", T("Paste the link"), 1, add_paste, 0, 0);
   button(PAD, y + 350, SB_W - 2 * PAD, 84, "ph_ext", T("Find addons"), 0, add_find, 0, 0); }
@@ -225,14 +225,14 @@ static void lg_draw(float a) {
   if (LG.state == 2) { /* what went wrong first: it goes with the logs, and sorts them for the developer */
     const float cw = SB_W - 2 * PAD, RRH = 84; const char *ln = T("What went wrong? Your logs go to the developer, sealed: only they can open them.");
     int n2 = text_wrap_count(ln, cw - 40, 4, F_SMALL + 1, 500, 0); if (n2 < 1) n2 = 1; float h = 104 + n2 * 32 + 26 + NREASON * RRH + 28 + 80 + 18 + INS_B, y = sheet_panel(h, a);
-    text_draw(T("Share logs"), SB_W / 2, y + 44, F_H2, 800, TXT, -0.2f, 0, ALIGN_CENTER);
+    text_draw(T("Share logs"), SB_W / 2, y + 44, F_H2, 700, TXT, -0.2f, 0, ALIGN_CENTER);
     text_draw_wrapped(ln, SB_W / 2, y + 104, cw - 40, 4, F_SMALL + 1, 500, TXT2, 0, ALIGN_CENTER, 32); float ty = y + 104 + n2 * 32 + 26;
     gfx_rrect(PAD, ty, cw, NREASON * RRH, 26, WHITE_A(9)); gfx_ring(PAD, ty, cw, NREASON * RRH, 26, 1, WHITE_A(16));
     for (int i = 0; i < NREASON; i++) { float ry = ty + i * RRH, pk = press_k(PAD, ry, cw, RRH); gfx_clip_push(PAD, ty, cw, NREASON * RRH); if (pk > 0) gfx_rect(PAD, ry, cw, RRH, WHITE_A((int)(16 * pk))); gfx_clip_pop(); if (i) gfx_rect(PAD + 28, ry, cw - 56, 1, WHITE_A(14));
       text_draw(T(RL[i]), PAD + 28, ry + RRH / 2 - text_line_height(F_BODY) / 2.0f, F_BODY, 600, TXT, 0, cw - 100, ALIGN_START); icon_draw("ph_chev", PAD + cw - 26 - 30, ry + RRH / 2 - 15, 30, WHITE_A(90)); hit_act(PAD, ry, cw, RRH, lg_reason, i, 0); }
     button(PAD, ty + NREASON * RRH + 28, cw, 80, NULL, T("Close"), 0, lg_close, 0, 0); return; }
   float h = 640 + INS_B, y = sheet_panel(h, a), cw = SB_W - 2 * PAD;
-  text_draw(T("Share logs"), SB_W / 2, y + 44, F_H2, 800, TXT, -0.2f, 0, ALIGN_CENTER);
+  text_draw(T("Share logs"), SB_W / 2, y + 44, F_H2, 700, TXT, -0.2f, 0, ALIGN_CENTER);
   text_draw_wrapped(T("The app's logs are sealed so only the developer can read them, and a code finds them. Give the code with what happened: nothing personal is in them."), SB_W / 2, y + 104, cw - 20, 4, F_SMALL + 1, 500, TXT2, 0, ALIGN_CENTER, 32);
   float cy = y + 260; gfx_rrect(PAD, cy, cw, 140, 26, SURF2);
   if (LG.state == 1) text_draw(LG.out, SB_W / 2, cy + 70 - text_line_height(72) / 2.0f, 72, 900, ACC2, 18, 0, ALIGN_CENTER);
@@ -291,7 +291,7 @@ static float dl_page(float y) {
   { static double tot, fr, mine, vAt = -9; if (app_now() - vAt > 2) { vAt = app_now(); struct statvfs v; tot = fr = 0; if (!statvfs(where, &v)) { tot = (double)v.f_blocks * v.f_frsize; fr = (double)v.f_bavail * v.f_frsize; } mine = (double)ph_dl_bytes(); } double other = tot - fr - mine; if (other < 0) other = 0;
     float h = 190; grp_h(y, h); float x = gx + 28, w = gw - 56;
     char a1[32], a2[32], ln[120]; gb_s(mine, a1, sizeof a1); gb_s(fr, a2, sizeof a2);
-    text_draw(a1, x, y + 26, F_H2, 800, TXT, -0.3f, 0, ALIGN_START); float aw = text_width(a1, F_H2, 800, -0.3f); text_draw(T("of downloads"), x + aw + 12, y + 26 + text_line_height(F_H2) - text_line_height(F_SMALL) - 4, F_SMALL, 600, TXT2, 0, 0, ALIGN_START);
+    text_draw(a1, x, y + 26, F_H2, 700, TXT, -0.3f, 0, ALIGN_START); float aw = text_width(a1, F_H2, 700, -0.3f); text_draw(T("of downloads"), x + aw + 12, y + 26 + text_line_height(F_H2) - text_line_height(F_SMALL) - 4, F_SMALL, 600, TXT2, 0, 0, ALIGN_START);
     snprintf(ln, sizeof ln, "%s %s", a2, T("free"));  text_draw(ln, x + w, y + 26 + text_line_height(F_H2) - text_line_height(F_SMALL) - 4, F_SMALL, 600, TXT2, 0, 0, ALIGN_END);
     float by = y + 100, bh = 18; static Tween m1, m2; float f1 = tot > 0 ? (float)(mine / tot) : 0, f2 = tot > 0 ? (float)(other / tot) : 0; if (f1 > 0 && f1 < 0.012f) f1 = 0.012f;
     tween_to(&m1, f1, 0.6f, EASE_WEB); tween_to(&m2, f2, 0.6f, EASE_WEB); tween_tick(&m1, phDt); tween_tick(&m2, phDt);
@@ -401,7 +401,7 @@ static float look_preview(float y) {
   gfx_rrect(x, y, w, h, 28, BLACK_A(90)); gfx_rrect_v(x, y, w, h, 28, BLACK_A(60), col_alpha(PAGE | 0xff000000u, 0.92f)); gfx_glow_round(x - w * 0.1f, y + h * 0.35f, w * 1.2f, h, col_alpha(ac[0], 0.35f), x, y, w, h, 28); gfx_ring(x, y, w, h, 28, 1.5f, WHITE_A(30));
   /* its name: the title's logo when it shows a title */
   { float ly = y + h * 0.18f; int drew = 0; if (have && ci.logo[0]) { float lw = w * 0.5f, lh = 84, asp = 0; GLuint lt = img_get(ci.logo, (int)lw, (int)lh, &asp); if (lt && asp > 0) { float ww = lh * asp, hh2 = lh; if (ww > lw) { ww = lw; hh2 = ww / asp; } gfx_opacity_push(prevI >= 0 ? xf.v : 1); gfx_image(lt, cx - ww / 2, ly + 40 - hh2 / 2, ww, hh2, 0, WHITE_A(255), 0, 0, 1, 1); gfx_opacity_pop(); drew = 1; } }
-    if (!drew) text_draw(have ? ci.name : "Origin", cx, ly, F_H1, 900, TXT, -0.8f, w - 60, ALIGN_CENTER); }
+    if (!drew) text_draw(have ? ci.name : "Origin", cx, ly, F_H1, 700, TXT, -0.8f, w - 60, ALIGN_CENTER); }
   uint32_t fg = (((ac[0] >> 16) & 255) * 0.299f + ((ac[0] >> 8) & 255) * 0.587f + (ac[0] & 255) * 0.114f) > 170 ? RGB(12, 12, 14) : WHITE_A(255);
   float py = y + h * 0.18f + 86, pw = 190, ph = 66, gap = 14, rowW = pw + gap + ph + gap + 150, rx = cx - rowW / 2;
   gfx_rrect(rx, py, pw, ph, ph / 2, WHITE_A(245)); icon_draw("play", rx + 26, py + ph / 2 - 17, 34, RGB(12, 12, 14)); text_draw(T("Play"), rx + 72, py + ph / 2 - text_line_height(F_SMALL + 1) / 2.0f, F_SMALL + 1, 800, RGB(12, 12, 14), 0, 0, ALIGN_LEFT);
@@ -509,11 +509,11 @@ static float rows_page(float y) {
     for (int k = 0; k < 3; k++) gfx_rrect(PAD + 6, ry + 34 + k * 11, 30, 4, 2, WHITE_A(car ? 235 : 150)); /* the handle */
     { const char *fr = ar_from(h); float tagW = fr[0] ? fminf(text_width(fr, F_SMALL - 3, 700, 0) + 24, 220) : 0, maxT = SB_W - 2 * PAD - 54 - 120 - (text_width(T("Hidden"), F_SMALL, 600, 0) + 16) * hv - (tagW > 0 ? tagW + 12 : 0); /* (a hidden one's name never under its "Hidden") */
       float jx = 0, jy = 0; if (arMode && !car) { float t = (float)app_now(); jx = 1.3f * sinf(t * 21 + i * 1.9f); jy = 0.9f * cosf(t * 17 + i * 2.3f); } /* (arranging: the names twitch a little, each its own way) */
-      float tw = fminf(text_width(ar_title(h), F_H2 - 4, 800, -0.3f), maxT), ty = ry + 44 - text_line_height(F_H2 - 4) / 2.0f;
+      float tw = fminf(text_width(ar_title(h), F_H2 - 4, 700, -0.3f), maxT), ty = ry + 44 - text_line_height(F_H2 - 4) / 2.0f;
       if (h->kind == 4) { float pf = F_H2 - 8, is = 32, pw2 = text_width(T("For you"), (int)pf, 800, -0.3f) + 22 + is + 10 + 24, ph2 = 62, px2 = PAD + 50 + jx, py2 = ry + 44 - ph2 / 2 + jy; tw = pw2 - 4; /* For you: as Home shows it, its pill with the stars */
         gfx_rrect(px2, py2, pw2, ph2, ph2 / 2, WHITE_A(14)); gfx_rrect(px2, py2, pw2, ph2, ph2 / 2, col_alpha(ACC, 0.36f)); icon_draw(taste_moment_icon(TMD_FORYOU), px2 + 22, py2 + ph2 / 2 - is / 2, is, WHITE_A(255));
         text_draw(T("For you"), px2 + 22 + is + 10, py2 + ph2 / 2 - text_line_height((int)pf) / 2.0f, (int)pf, 800, WHITE_A(255), -0.3f, 0, ALIGN_START); }
-      else text_draw(ar_title(h), PAD + 54 + jx, ty + jy, F_H2 - 4, 800, TXT, -0.3f, maxT, ALIGN_START);
+      else text_draw(ar_title(h), PAD + 54 + jx, ty + jy, F_H2 - 4, 700, TXT, -0.3f, maxT, ALIGN_START);
       if (tagW > 0) { float tx = PAD + 54 + tw + 12 + jx, th = text_line_height(F_SMALL - 3) + 10, tyy = ry + 44 - th / 2 + jy; gfx_rrect(tx, tyy, tagW, th, th / 2, h->kind == 3 ? WHITE_A(14) : col_alpha(ACC, 0.22f)); /* (where it comes from: built in, or its addon) */
         text_draw(fr, tx + tagW / 2, tyy + 5, F_SMALL - 3, 700, h->kind == 3 ? TXT2 : WHITE_A(230), 0, tagW - 16, ALIGN_CENTER); } }
     { const Item *it = NULL; int n = ph_home_slot_items(h->kind, h->key, &it); float pw = 94, ph = 141, px = PAD + 6, py = ry + 78; /* its own titles, small */
@@ -576,7 +576,7 @@ static float trakt_page(float y) { int st = scrobble_state();
   if (!trakt_client_id()[0]) { grp(y, 1); act_row(y, "trakt", RGB(0x64, 0x38, 0xd0), T("Connect Trakt"), NULL, NULL, 0); return grp_end(); }
   if (tkLinking) { /* the code, big, and Trakt's page with it */
     float h = 300; grp_h(y, h); const char *code = tkLinking == 2 ? scrobble_link_code() : "";
-    if (code[0]) text_draw(code, SB_W / 2, y + 60, F_H1 + 16, 900, TXT, 4, 0, ALIGN_CENTER); else spinner(SB_W / 2, y + 90, 18);
+    if (code[0]) text_draw(code, SB_W / 2, y + 60, F_H1 + 16, 700, TXT, 4, 0, ALIGN_CENTER); else spinner(SB_W / 2, y + 90, 18);
     button(PAD + 40, y + h - 120, SB_W - 2 * PAD - 80, 80, "trakt", T("Open Trakt"), 1, tk_open, 0, 0); y += h + 30;
     grp(y, 1); act_row(y, NULL, 0, T("Cancel"), NULL, tk_off, 0); return grp_end(); }
   if (st == TRAKT_LINKED) { int rows = !traktrows_official(); /* (the account's own Trakt addon gives the rows: no second set, no switch) */
@@ -698,7 +698,7 @@ static float page_body(int pg, float y, const char **titleOut) { const char *tit
     case P_ABOUT: { title = T("About"); const char *av = update_avail(); int st = update_state();
       /* the app: its mark and version */
       { float cx = SB_W / 2; gfx_rrect_v(cx - 56, y, 112, 112, 56, RGB(0x6a, 0x45, 0xe0), RGB(0x2f, 0x1a, 0x9e)); icon_draw("o_play", cx - 40, y + 14, 84, WHITE_A(255));
-        text_draw("Stremio Origin", cx, y + 132, F_H2, 800, TXT, -0.3f, 0, ALIGN_CENTER); text_draw(T1("Version {v}", "v", update_current()), cx, y + 180, F_SMALL, 600, TXT3, 0, 0, ALIGN_CENTER); y += 240; }
+        text_draw("Stremio Origin", cx, y + 132, F_H2, 700, TXT, -0.3f, 0, ALIGN_CENTER); text_draw(T1("Version {v}", "v", update_current()), cx, y + 180, F_SMALL, 600, TXT3, 0, 0, ALIGN_CENTER); y += 240; }
       int cr = crashrep_available(), nr = 2 + (av ? 1 : 0) + (update_note_count() || 1 ? 1 : 0) + cr; grp(y, nr);
       if (av) { act_row(y, "st_update", TINT_GREEN, st == UPD_INSTALLING ? T1("Installing version {v}…", "v", av) : T1("Install version {v}", "v", av), update_msg()[0] ? update_msg() : T("Downloads, checks and installs it; the app opens again by itself"), install_act, 0); y += RH; }
       act_row(y, "st_update", TINT_BLUE, T("Check for updates"), st == UPD_CHECKING ? T("Checking for updates…") : st == UPD_ERROR ? T("Could not check for updates") : av ? T1("Version {v} is available", "v", av) : st == UPD_NONE ? T("You have the latest version") : "", check_act, 0); y += RH;
