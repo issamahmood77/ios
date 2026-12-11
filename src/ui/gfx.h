@@ -54,6 +54,7 @@ void gfx_liquid_lens(GLuint glass, GLuint far, float x, float y, float w, float 
 void gfx_lens_spot(float u, float k); /* the next liquid lens: a spot drifting along it (u 0..1 where, k 0..1 how strong) */
 void gfx_liquid_light(float x, float y);
 void gfx_mirror_span(float *x0, float *x1); /* a screen span where a mirrored page really puts it */
+float gfx_opacity_cur(void);
 void gfx_to_screen(float *x, float *y); /* a point in the current transform, on the screen */ /* where its light comes from (towards it, on the screen) */
 void gfx_glare_at(float x, float y, float w, float h, float r, float pos, uint32_t c, float shift); /* the glint moved along the top */
 void gfx_glare(float x, float y, float w, float h, float radius, float pos, uint32_t color); /* a soft slanted band of light across a rounded box; pos 0..1 from its left edge to its right */

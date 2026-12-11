@@ -121,3 +121,42 @@ void pplat_glasschips(int on, int n, const char **labels, const float *xs, const
   if (selx >= 0 && selw > 0) { cSel.hidden = NO; cSel.frame = CGRectMake(selx * kx - x0, pad, selw * kx, h * ky); cSel.layer.cornerRadius = h * ky / 2; } else cSel.hidden = YES;
   [CATransaction commit];
 }
+
+/* The player's round buttons (Back, AirPlay, the TV, the lock, a panel's close...) in Apple's own glass: one view per
+   button, found again by its sign and place each frame; one not asked for a moment hides itself */
+typedef struct { UIVisualEffectView *v; UIImageView *ic; char icon[24]; CFTimeInterval used; int lit; } GC;
+static GC gc[14]; static UIView *gcRoot; static CADisplayLink *gcLink;
+@interface SBGlassCircTick : NSObject @end
+@implementation SBGlassCircTick
+- (void)tick:(CADisplayLink *)l { (void)l; CFTimeInterval now = CACurrentMediaTime(); for (int i = 0; i < 14; i++) if (gc[i].v && !gc[i].v.hidden && now - gc[i].used > 0.06) gc[i].v.hidden = YES; }
+@end
+static SBGlassCircTick *gcTick;
+static NSString *sf_for(const char *n) {
+  static const char *A[][2] = { { "lock", "lock.fill" }, { "ph_airplay", "airplayvideo" }, { "ph_back", "chevron.left" }, { "ph_cast", "tv" }, { "ph_cast_on", "tv.fill" },
+    { "ph_check", "checkmark" }, { "ph_down", "arrow.down" }, { "ph_window", "pip.enter" }, { "ph_x", "xmark" }, { "p_play", "play.fill" }, { "p_pause", "pause.fill" } };
+  for (unsigned i = 0; i < sizeof A / sizeof A[0]; i++) if (!strcmp(n, A[i][0])) return [NSString stringWithUTF8String:A[i][1]];
+  return nil; }
+
+int pplat_glasscircle(float cx, float cy, float r, const char *icon, int lit, float alpha, float press) {
+  if (!glass_ok() || !icon) return 0; NSString *sf = sf_for(icon); if (!sf) return 0;
+  UIWindow *w = ios_window(); if (!w) return 0;
+  if (!gcRoot) { gcRoot = [[UIView alloc] initWithFrame:w.bounds]; gcRoot.userInteractionEnabled = NO; gcRoot.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight; [w addSubview:gcRoot];
+    gcTick = [SBGlassCircTick new]; gcLink = [CADisplayLink displayLinkWithTarget:gcTick selector:@selector(tick:)]; [gcLink addToRunLoop:NSRunLoop.mainRunLoop forMode:NSRunLoopCommonModes]; }
+  if (gcRoot.superview != w) [w addSubview:gcRoot]; else [w bringSubviewToFront:gcRoot];
+  CGSize s = w.bounds.size; CGFloat kx = s.width / (sb_layout_w > 1 ? sb_layout_w : 1), ky = s.height / (sb_layout_h > 1 ? sb_layout_h : 1);
+  CGFloat X = cx * kx, Y = cy * ky, R = r * kx; CFTimeInterval now = CACurrentMediaTime();
+  int pick = -1; for (int i = 0; i < 14; i++) if (gc[i].v && !strcmp(gc[i].icon, icon) && now - gc[i].used > 0.004 && fabs(gc[i].v.center.x - X) < 60 && fabs(gc[i].v.center.y - Y) < 60) { pick = i; break; }
+  if (pick < 0) for (int i = 0; i < 14; i++) if (!gc[i].v || gc[i].v.hidden) { pick = i; break; }
+  if (pick < 0) return 0;
+  GC *g = &gc[pick];
+  if (!g->v) { g->v = glass_view(); g->ic = [UIImageView new]; g->ic.contentMode = UIViewContentModeCenter; g->ic.tintColor = UIColor.whiteColor; [g->v.contentView addSubview:g->ic]; [gcRoot addSubview:g->v]; }
+  if (strcmp(g->icon, icon)) { snprintf(g->icon, sizeof g->icon, "%s", icon); g->ic.image = [sym(sf, fmax(15, R * 0.78)) imageWithRenderingMode:UIImageRenderingModeAlwaysTemplate]; }
+#ifdef SB_HAVE_GLASS
+  if (lit != g->lit) { g->lit = lit; if (@available(iOS 26.0, *)) { UIGlassEffect *e = [UIGlassEffect effectWithStyle:UIGlassEffectStyleRegular]; e.interactive = YES; if (lit) e.tintColor = [UIColor systemBlueColor]; g->v.effect = e; } }
+#endif
+  [CATransaction begin]; [CATransaction setDisableActions:YES];
+  CGFloat k = 1 - 0.08 * press; g->v.bounds = CGRectMake(0, 0, 2 * R, 2 * R); g->v.center = CGPointMake(X, Y); g->v.transform = CGAffineTransformMakeScale(k, k); g->v.layer.cornerRadius = R; g->ic.frame = g->v.contentView.bounds;
+  g->v.alpha = alpha < 0 ? 0 : alpha > 1 ? 1 : alpha; g->v.hidden = alpha < 0.01; g->used = now;
+  [CATransaction commit];
+  return 1;
+}

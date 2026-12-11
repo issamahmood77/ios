@@ -662,6 +662,7 @@ void gfx_clip_push(float x, float y, float w, float h) {
 void gfx_clip_pop(void) { if (!nclip) return; nclip--; if (nclip < 16) curClip = clips[nclip]; apply_clip(); }
 void gfx_opacity_push(float k) { if (nopac < 16) opac[nopac] = curOpac; nopac++; curOpac *= k; }
 void gfx_opacity_pop(void) { if (!nopac) return; nopac--; if (nopac < 16) curOpac = opac[nopac]; }
+float gfx_opacity_cur(void) { return curOpac; } /* (what is drawn now is drawn this see-through: for views drawn by the system over the picture) */
 void gfx_offset_push(float dx, float dy) { if (noff < 16) { offx[noff] = curOx; offy[noff] = curOy; } noff++; curOx += dx * curSx; curOy += dy * curSy; }
 void gfx_offset_pop(void) { if (!noff) return; noff--; if (noff < 16) { curOx = offx[noff]; curOy = offy[noff]; } }
 /* the transform is p' = p * S + O (curSox/curSoy stay 0): a scale about (ox, oy) in the current space composes as

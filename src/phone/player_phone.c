@@ -112,8 +112,11 @@ int ph_liquid_pic(float x, float y, float w, float h, float r, float press);
 static void pglass(float x, float y, float w, float h, float r, uint32_t live, uint32_t plain, int plainGlass, float press) {
   if (ph_liquid_pic(x, y, w, h, r, press)) { if (live & 0xff000000u) gfx_rrect(x, y, w, h, r, live); return; }
   if (plainGlass) ph_glass(x, y, w, h, r, plain); else gfx_rrect(x, y, w, h, r, plain); }
+extern int pplat_glasscircle(float cx, float cy, float r, const char *icon, int lit, float alpha, float press) __attribute__((weak)); /* iOS 26: Apple's own glass (src/phone/ios/glassbar_ios.m) */
 static void circle(float cx, float cy, float r, const char *icon, int lit, PFn fn, int a) {
-  float pk = ppress(cx - r, cy - r, 2 * r, 2 * r), k = 1 - 0.1f * pk; gfx_scale_push(k, k, cx, cy);
+  float pk = ppress(cx - r, cy - r, 2 * r, 2 * r), k = 1 - 0.1f * pk;
+  { float sx = cx, sy = cy; gfx_to_screen(&sx, &sy); if (pplat_glasscircle && icon && *icon && pplat_glasscircle(sx, sy, r, icon, lit, gfx_opacity_cur(), pk)) { if (fn) phit(cx - r - 14, cy - r - 14, 2 * r + 28, 2 * r + 28, fn, a, 0); return; } } /* (the system draws it: its tap stays here) */
+  gfx_scale_push(k, k, cx, cy);
   pglass(cx - r, cy - r, 2 * r, 2 * r, r, lit ? col_alpha(ACC, 0.72f) : BLACK_A(62), lit ? col_alpha(ACC, 0.85f) : BLACK_A(115), 0, pk); gfx_ring(cx - r, cy - r, 2 * r, 2 * r, r, 1.5f, WHITE_A(lit ? 0 : 40));
   if (pk > 0) gfx_circle(cx, cy, r, WHITE_A((int)(40 * pk))); icon_draw(icon, cx - r * 0.55f, cy - r * 0.55f, r * 1.1f, lit ? ACC_FG : WHITE_A(240)); gfx_scale_pop();
   if (fn) phit(cx - r - 14, cy - r - 14, 2 * r + 28, 2 * r + 28, fn, a, 0);
