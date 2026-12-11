@@ -233,7 +233,7 @@ void switch_draw(float x, float y, int on) {
   if (!sw[k].seen || fabsf(sw[k].y - y) > 120) { tween_set(&sw[k].t, on); sw[k].seen = 1; } sw[k].x = x; sw[k].y = y; sw[k].frame = app_frame();
   tween_to(&sw[k].t, on, 0.28f, EASE_OUT_BACK); tween_tick(&sw[k].t, phDt); float v = sw[k].t.v, c = clampf(v, 0, 1);
   float w = 82, h = 46, d = h - 8, mid = 4 * c * (1 - c), kw = d + 14 * mid, kx = x + 4 + (w - 8 - kw) * clampf(v, -0.05f, 1.05f);
-  gfx_rrect(x, y, w, h, h / 2, col_mix(WHITE_A(50), ACC | 0xff000000u, c)); gfx_shadow(kx, y + 6, kw, d, d / 2, 8, BLACK_A(90)); gfx_rrect(kx, y + 4, kw, d, d / 2, WHITE_A(255)); }
+  gfx_rrect(x, y, w, h, h / 2, col_mix(RGBA(120, 120, 128, 92), RGB(0x34, 0xc7, 0x59), c)); /* iOS: system green on, a grey track off */ gfx_shadow(kx, y + 6, kw, d, d / 2, 8, BLACK_A(90)); gfx_rrect(kx, y + 4, kw, d, d / 2, WHITE_A(255)); }
 void meta_line_draw(const Item *it, float x, float y, int px, uint32_t color) { MetaParts mp; meta_prep(&mp, it->metaLine, NULL, NULL, px); meta_draw_p(&mp, x, y, color, ALIGN_START); }
 
 float ph_fit_px(const char *t, float px, int weight, float track, float maxW) { maxW *= 0.96f; /* (a little room: the drawn line is a few pixels wider than measured, and was then shortened) */ float w = text_width(t, (int)px, weight, track); if (w <= maxW || w <= 0) return px; float f = px * maxW / w; return f < px * 0.45f ? px * 0.45f : f; } /* (a long title in some languages: smaller, down to 45 %, before ever being cut) */

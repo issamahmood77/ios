@@ -79,7 +79,7 @@ static void tk_link(int a, int b);
 static int tkLinking;
 static void page_act(int p, int b) { (void)b; S.page = p;
   if (p == P_TRAKT && !tkLinking && scrobble_state() != TRAKT_LINKED && trakt_client_id()[0]) tk_link(0, 0); } /* Trakt not connected: its code comes at once (no Connect step first) */
-static void card(float x, float y, float w, float h) { ph_glass(x, y, w, h, 28, RGBA(30, 30, 32, 92)); } /* glass, as the bar's pills: the page blurred under it, a light rim */
+static void card(float x, float y, float w, float h) { gfx_rrect(x, y, w, h, 38, RGB(0x1c, 0x1c, 0x1e)); } /* iOS: an inset grouped list, secondarySystemGroupedBackground on black */ /* glass, as the bar's pills: the page blurred under it, a light rim */
 static float grp_h(float y, float h) { gx = PAD; gw = SB_W - 2 * PAD; gTop = y; gRows = 1; gRow = 0; gH = h; card(gx, y, gw, gH); return y; }
 static float grp(float y, int rows) { gx = PAD; gw = SB_W - 2 * PAD; gTop = y; gRows = rows; gRow = 0; gH = rows * RH;
   card(gx, y, gw, gH); return y; }
@@ -87,8 +87,8 @@ static float grp_end(void) { return gTop + gH + 30; }
 static int rowSubOk; /* the next row may show its line under its name (asked for: Original's) */
 static float row_base(float y, const char *icon, uint32_t tint, const char *label, const char *sub, int rh) { if (!rowSubOk) sub = NULL; rowSubOk = 0; /* (names alone: no descriptions, unless asked) */
   gfx_clip_push(gx, gTop, gw, gH); { float pk = press_k(gx, y, gw, rh); if (pk > 0) gfx_rect(gx, y, gw, rh, WHITE_A((int)(16 * pk))); } gfx_clip_pop();
-  if (gRow > 0) gfx_rect(gx + (icon ? 96 : 26), y, gw - (icon ? 96 : 26), 1, WHITE_A(14)); gRow++;
-  float x = gx + 26; if (icon) { (void)tint; icon_draw(icon, x, y + rh / 2 - 22, 44, tint == TINT_RED ? RGB(0xf0, 0x7a, 0x7a) : WHITE_A(215)); x += 44 + 26; /* the icon alone, quiet, in the words' colour */ }
+  if (gRow > 0) gfx_rect(gx + (icon ? 108 : 26), y, gw - (icon ? 108 : 26), 1, RGBA(84, 84, 88, 150)); gRow++; /* (the separator from the words, as iOS) */
+  float x = gx + 26; if (icon) { const float ts = 58; gfx_rrect(x, y + rh / 2 - ts / 2, ts, ts, 15, tint ? tint : TINT_GREY); icon_draw(icon, x + ts / 2 - 19, y + rh / 2 - 19, 38, WHITE_A(255)); x += ts + 24; /* iOS Settings: the sign white on a tile of its colour */ }
   float ty = sub && *sub ? y + rh / 2 - 33 : y + rh / 2 - text_line_height(F_BODY) / 2.0f;
   { float av = gx + gw - x - rres, w = text_width(label, F_BODY, 600, 0) + 10; /* (+10: the drawn line is a little wider than measured: it was shortened by a hair) */ /* a long name (some languages): a little smaller, then on two lines, never cut */
     if (w <= av) text_draw(label, x, ty, F_BODY, 600, TXT, 0, av, ALIGN_START);
@@ -134,7 +134,7 @@ static void aud_row(float y) { static Opt AUDO[N(LANGS)]; static int made; if (!
   text_draw(lb, gx + gw - 26 - 32 - 8, y + RH / 2 - text_line_height(vpx) / 2.0f, vpx, 600, ACC2, 0, vw + 1, ALIGN_END); icon_draw("ph_chev", gx + gw - 26 - 32, y + RH / 2 - 16, 32, WHITE_A(100));
   if (nch < 16) { chKeys[nch] = "defaultAudioTrack"; chOpts[nch] = AUDO; chN[nch] = N(LANGS); hit_act(gx, y, gw, RH, ch_act, nch, 0); nch++; } }
 static float act_row(float y, const char *icon, uint32_t tint, const char *label, const char *sub, HitFn act, int a) { row_base(y, icon, tint, label, sub, RH); if (act) { icon_draw("ph_chev", gx + gw - 26 - 32, y + RH / 2 - 16, 32, WHITE_A(100)); hit_act(gx, y, gw, RH, act, a, 0); } return RH; }
-static float head(float y, const char *t) { text_draw(t, PAD + 12, y + 10, F_SMALL, 800, TXT3, 0.6f, 0, ALIGN_START); return 54; }
+static float head(float y, const char *t) { char u[160]; snprintf(u, sizeof u, "%s", t); text_upper(u, sizeof u); text_draw(u, PAD + 30, y + 12, F_SMALL - 1, 500, TXT2, 0.3f, 0, ALIGN_START); return 52; } /* iOS: a section's name in small capitals over its list */
 
 /* ---- the actions ---- */
 static void logout_now(void) { if (sb_signed_in()) sb_logout(); store_flush(); app_go(SCR_LOGIN, NULL, 1); }
