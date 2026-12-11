@@ -103,8 +103,8 @@ static void lib_draw(void) {
     (void)hh; phone_top_glass(INS_T, k); /* (as Home: only the status bar's soft edge; the name and the order button float on their own pills) */ /* the glass melts into the posters, no edge */
     float ty = INS_T + 30 - 14 * k - tsc, px = F_H1 + 10 - (F_H1 + 10 - TITLE_SMALL) * k;
     float libNameX, libGrpW; /* scrolled: the name in a pill of the bar's glass and the order button beside it, centred together */
-    { float mw = SB_W - 2 * (PAD + 60 + 16); float fp = ph_fit_px(T("Library"), px, 900, -1.0f + 0.6f * k, mw);
-      float ntw = text_width(T("Library"), (int)fp, 900, -1.0f + 0.6f * k), nth = text_line_height((int)fp); libGrpW = ntw + 2 * TITLE_PX;
+    { float mw = SB_W - 2 * (PAD + 60 + 16); float fp = ph_fit_px(T("Library"), px, 700, -0.6f + 0.4f * k, mw);
+      float ntw = text_width(T("Library"), (int)fp, 700, -0.6f + 0.4f * k), nth = text_line_height((int)fp); libGrpW = ntw + 2 * TITLE_PX;
       libNameX = SB_W / 2 - (ph_island_pages() ? 0 : (12 + 76) / 2.0f * k); /* (the island's: the name stays in the middle, under it) */ ph_island_name(T("Library"), "ph_lib"); ph_title_pill(libNameX - ntw / 2, ty + (text_line_height((int)px) - nth) / 2.0f, ntw, nth, k);
       gfx_opacity_push(ph_island_pages() ? 1 - k : 1); text_draw(T("Library"), libNameX, ty + (text_line_height((int)px) - text_line_height((int)fp)) / 2.0f, (int)fp, 900, TXT, -1.0f + 0.6f * k, mw, ALIGN_CENTER); gfx_opacity_pop(); } /* (clear of the order button beside it, in every language) */
     /* the order: a pill with the count under the name; scrolled, it gathers into a round button at the top right */
@@ -377,8 +377,8 @@ static void dl_draw(void) {
     float sk0 = k, tsc = 0, tfa = 1; if (tb) { tsc = dlV.pos; tfa = 1 - clampf(dlV.pos / 120, 0, 1); k = 0; px = F_H1 + 10; ph_bar_trail("ph_sliders", dl_settings_act, clampf((dlV.pos - 70) / 90, 0, 1)); gfx_clip_push(0, INS_T - 8, SB_W, SB_H); gfx_opacity_push(tfa); }
     float cyT = INS_T + 34 - tsc + text_line_height((int)px) / 2.0f; if (!tb) cyT = cy;
     if (tb && n) dl_room_pill(INS_T + 108 - tsc);
-    if (tfa > 0.01f) { float sw = n ? text_width(selMode ? T("Done") : T("Select"), F_SMALL, 700, 0) + 40 : 0, side = (sw > 72 ? sw : 72) + 16, mw = SB_W - 2 * (PAD + side); float fp = ph_fit_px(T("Downloads"), px, 900, -1.0f + 0.6f * k, mw); /* (between Select and its settings, in every language) */
-      { float ntw = text_width(T("Downloads"), (int)fp, 900, -1.0f + 0.6f * k), nth = text_line_height((int)fp); ph_island_name(T("Downloads"), "ph_down"); ph_title_pill(SB_W / 2 - ntw / 2, INS_T + 34 - 18 * k - tsc + (text_line_height((int)px) - nth) / 2.0f, ntw, nth, k); } /* (scrolled: the name on a pill of the bar's glass, as the Library's) */
+    if (tfa > 0.01f) { float sw = n ? text_width(selMode ? T("Done") : T("Select"), F_SMALL, 700, 0) + 40 : 0, side = (sw > 72 ? sw : 72) + 16, mw = SB_W - 2 * (PAD + side); float fp = ph_fit_px(T("Downloads"), px, 700, -0.6f + 0.4f * k, mw); /* (between Select and its settings, in every language) */
+      { float ntw = text_width(T("Downloads"), (int)fp, 700, -0.6f + 0.4f * k), nth = text_line_height((int)fp); ph_island_name(T("Downloads"), "ph_down"); ph_title_pill(SB_W / 2 - ntw / 2, INS_T + 34 - 18 * k - tsc + (text_line_height((int)px) - nth) / 2.0f, ntw, nth, k); } /* (scrolled: the name on a pill of the bar's glass, as the Library's) */
       gfx_opacity_push(ph_island_pages() ? 1 - k : 1); text_draw(T("Downloads"), SB_W / 2, INS_T + 34 - 18 * k - tsc + (text_line_height((int)px) - text_line_height((int)fp)) / 2.0f, (int)fp, 900, TXT, -1.0f + 0.6f * k, mw, ALIGN_CENTER); gfx_opacity_pop(); }
     if (tfa > 0.01f) { float r = 36, cx = SB_W - PAD - r, cy = cyT, pk = press_k(cx - r, cy - r, 2 * r, 2 * r), sc = 1 - 0.08f * pk; /* its settings, beside its name */
       gfx_scale_push(sc, sc, cx, cy); ph_glass(cx - r, cy - r, 2 * r, 2 * r, r, RGBA(30, 30, 32, 92)); gfx_ring(cx - r, cy - r, 2 * r, 2 * r, r, 1, WHITE_A(30)); icon_draw("ph_sliders", cx - 20, cy - 20, 40, WHITE_A(230)); gfx_scale_pop();

@@ -354,7 +354,7 @@ void ph_settings_downloads(void) { phSettingsPage = P_DL; dscP = &phDl; dscId = 
 /* the header: the page's name large in the middle; scrolled, it gathers into the slim glass bar (as the Library's) */
 static void s_head(const char *title, float pos) {
   float k = clampf(pos / 140, 0, 1); k = k * k * (3 - 2 * k); phone_top_glass(INS_T, k); /* (as Home: the status bar's soft edge, the name on its own pill) */
-  float px = F_H1 + 10 - (F_H1 + 10 - TITLE_SMALL) * k, mw = SB_W - 2 * PAD, fp = ph_fit_px(title, px, 900, -1.0f + 0.6f * k, mw); { float ntw = text_width(title, (int)fp, 900, -1.0f + 0.6f * k), nth = text_line_height((int)fp); ph_title_pill(SB_W / 2 - ntw / 2, INS_T + 34 - 18 * k + (text_line_height((int)px) - nth) / 2.0f, ntw, nth, k); } text_draw(title, SB_W / 2, INS_T + 34 - 18 * k + (text_line_height((int)px) - text_line_height((int)fp)) / 2.0f, (int)fp, 900, TXT, -1.0f + 0.6f * k, mw, ALIGN_CENTER); }
+  float px = F_H1 + 10 - (F_H1 + 10 - TITLE_SMALL) * k, mw = SB_W - 2 * PAD, fp = ph_fit_px(title, px, 700, -0.6f + 0.4f * k, mw); { float ntw = text_width(title, (int)fp, 700, -0.6f + 0.4f * k), nth = text_line_height((int)fp); ph_title_pill(SB_W / 2 - ntw / 2, INS_T + 34 - 18 * k + (text_line_height((int)px) - nth) / 2.0f, ntw, nth, k); } text_draw(title, SB_W / 2, INS_T + 34 - 18 * k + (text_line_height((int)px) - text_line_height((int)fp)) / 2.0f, (int)fp, 900, TXT, -1.0f + 0.6f * k, mw, ALIGN_CENTER); }
 /* the previews: on a real still (the app's own backdrop), centred, as the page and the player will look */
 /* the previews' pictures: always the same, Blender's open films (Sintel, Big Buck Bunny, Tears of Steel), never what Home
    happens to show (it changed every visit) */
