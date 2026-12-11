@@ -1,11 +1,7 @@
 name: Build iOS IPA
 
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
-  schedule:
-    - cron: "*/30 * * * *"   # GitHub's Macs are often busy: try again every 30 minutes until this commit has its IPA
 
 permissions:
   contents: write
