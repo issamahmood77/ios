@@ -398,10 +398,11 @@ static void qp_draw(float cx, float cy) { tween_tick(&qpA, phDt); float k = qpA.
 static float tvBtn[3]; /* the TV button where it was drawn (x, y, r): a tablet's cast sheet a popover under it */
 static void tv_act(int a, int b) { (void)a; (void)b; if (ph_tablet() && tvBtn[2] > 0) ph_sheet_anchor(tvBtn[0] - tvBtn[2], tvBtn[1] - tvBtn[2], 2 * tvBtn[2], 2 * tvBtn[2]); cast_open(); }
 /* the row of choices above the bar: a page fills it while it draws (ctx_row_*), the bar shows it */
-typedef struct { char l[8][64]; int on[8], n; float ap[8]; /* ap: how far each chip is in (0..1: coming or going, it grows or shrinks in its place) */ HitFn act, set; int nset; Tween show; float lastPos; int seen; } CxRow;
+typedef struct { char l[8][64]; int on[8], n; float ap[8]; /* ap: how far each chip is in (0..1: coming or going, it grows or shrinks in its place) */ HitFn act, set; int nset; Tween show; float lastPos; int seen; int top; } CxRow; /* top: the row at the top of the screen, under the status bar (Home), not over the bar */
 static CxRow CX, CXN; /* CXN: the page next to it, drawn while it is swiped across (its own row: never mixed into this one) */
 #define CXW (phGhost ? &CXN : &CX)
-void ctx_row(HitFn act) { CxRow *c = CXW; c->n = 0; c->act = act; c->set = NULL; c->nset = 0; c->seen = 1; }
+void ctx_row(HitFn act) { CxRow *c = CXW; c->n = 0; c->act = act; c->set = NULL; c->nset = 0; c->seen = 1; c->top = 0; }
+void ctx_top(void) { CXW->top = 1; }
 void ctx_slide(HitFn set, int n) { CxRow *c = CXW; c->set = set; c->nset = n; } /* the first n chips: a held finger sliding across picks them (set(i)) */
 void ctx_add_k(const char *label, int on, float k) { CxRow *c = CXW; if (c->n < 8) { snprintf(c->l[c->n], 64, "%s", label); c->on[c->n] = on; c->ap[c->n] = clampf(k, 0, 1); c->n++; } }
 void ctx_add(const char *label, int on) { ctx_add_k(label, on, 1); }
@@ -484,7 +485,7 @@ static void lglass_p(float x, float y, float w, float h, float r, uint32_t tint,
   if (glassOk == 1 && gmOk && !getenv("SB_OLDGLASS")) { float u0, v0, u1, v1; glass_uv(x, y, w, h, &u0, &v0, &u1, &v1); (void)tint;
     { float n = w * 0.013f + h * 0.007f, tm = (float)app_now() * (1 + 0.13f * n) + 17.0f * n, ph = 2.39f * n; /* (each pill's own pace, from its size: from its place on screen, a row scrolled made its light jump) */ /* a lens drifting along it on its own pace, as the main build's bar */
       float su = 0.5f + 0.42f * (0.55f * sinf(tm * 0.27f + ph) + 0.3f * sinf(tm * 0.43f + 2.0f + 1.7f * ph) + 0.15f * sinf(tm * 0.71f + 4.4f + 2.3f * ph)); gfx_lens_spot(su, 0.9f); }
-    gfx_shadow(x, y + 21, w, h, r, 70, BLACK_A(64)); gfx_liquid_lens(gm[0].tex, gb[0].tex, x, y, w, h, r, fminf(95 * 1.75f, fminf(w, h) * 1.45f), press, /* (bent in measure with its size: a small pill bent as hard as the bar showed the blur's grain) */ u0, v0, u1, v1); return; } /* (bent a little harder than liquid-glass-react's 70) */
+    gfx_shadow(x, y + 21, w, h, r, 70, BLACK_A(64)); gfx_liquid_lens(gm[0].tex, gb[0].tex, x, y, w, h, r, fminf(48 * 1.75f, fminf(w, h) * 0.7f) /* (Apple's glass bends at its rim only: the middle stays clear) */, press, /* (bent in measure with its size: a small pill bent as hard as the bar showed the blur's grain) */ u0, v0, u1, v1); return; } /* (bent a little harder than liquid-glass-react's 70) */
   lglass_old(x, y, w, h, r, tint); }
 __attribute__((unused)) static void lglass(float x, float y, float w, float h, float r, uint32_t tint) { lglass_p(x, y, w, h, r, tint, 0); }
 /* its "elasticity" (0.15): near the finger (within 200 of its edges) it leans towards it and stretches along that way;
@@ -591,7 +592,7 @@ int ph_liquid_pic(float x, float y, float w, float h, float r, float press) {
   gfx_image(pf[0].tex, x, y, w, h, r, WHITE_A(255), u0, v0, u1, v1);
   gfx_rrect_v(x, y, w, h, r, WHITE_A((int)(22 + 20 * press)), WHITE_A((int)(4 + 10 * press))); gfx_ring(x, y, w, h, r, 1.2f, WHITE_A(40)); return 1; }
 /* a bubble of the bar's liquid glass anywhere on a page that grabbed its glass (ph_glass_grab) */
-void ph_liquid_bubble(float x, float y, float w, float h, float r, float press) { if (glassOk == 1 && gmOk) { float u0, v0, u1, v1; glass_uv(x, y, w, h, &u0, &v0, &u1, &v1); gfx_shadow(x, y + 18, w, h, r, 50, BLACK_A(80)); gfx_liquid_lens(gm[0].tex, gb[0].tex, x, y, w, h, r, 60 * 1.75f, press, u0, v0, u1, v1); } else { gfx_shadow(x, y + 18, w, h, r, 50, BLACK_A(80)); gfx_rrect(x, y, w, h, r, WHITE_A(40)); gfx_ring(x, y, w, h, r, 1.5f, WHITE_A(90)); } }
+void ph_liquid_bubble(float x, float y, float w, float h, float r, float press) { if (glassOk == 1 && gmOk) { float u0, v0, u1, v1; glass_uv(x, y, w, h, &u0, &v0, &u1, &v1); gfx_shadow(x, y + 18, w, h, r, 50, BLACK_A(80)); gfx_liquid_lens(gm[0].tex, gb[0].tex, x, y, w, h, r, 40 * 1.75f, press, u0, v0, u1, v1); } else { gfx_shadow(x, y + 18, w, h, r, 50, BLACK_A(80)); gfx_rrect(x, y, w, h, r, WHITE_A(40)); gfx_ring(x, y, w, h, r, 1.5f, WHITE_A(90)); } }
 
 void ph_glass(float x, float y, float w, float h, float r, uint32_t tint) { lglass_old(x, y, w, h, r, tint); } /* (pages' glass: the plain one) */
 void ph_glass_grab(void) { glass_grab(0); }
@@ -636,6 +637,7 @@ static void cx_draw(CxRow *C, int slot, float xoff, float k, int live) {
   if (k <= 0.01f || !C->n) return; float cy = bar_cy(), r = 44, ry = cy - r - 24 - 72 - phMiniH + (1 - k) * 100, h = 72, tot = cx_tot(C); /* (over the cast mini player when it is there) */
   if (ph_tablet()) ry = cy + r + 14 + phMiniH - (1 - k) * 60; /* (a tablet: under its top bar and the mini player) */
   int beside = cx_beside(C); if (beside) ry = cy - h / 2 + (1 - k) * 100; /* (a tablet sideways: on the bar's line) */
+  if (C->top && !beside && !ph_tablet()) ry = INS_T + 10 - (1 - k) * (INS_T + 110); /* (at the top: it slides up and away going down) */
   float cs = 1; int fpx = F_BODY; { float vw0 = beside ? cx_avail() : SB_W - 36, t0 = tot - 10; if (t0 > vw0 && t0 * 0.8f <= vw0) { cs = vw0 / t0 * 0.99f; fpx = (int)(F_BODY * cs); tot = 0; for (int i = 0; i < C->n; i++) tot += (text_width(C->l[i], fpx, 700, 0) + 56 * cs + 10) * C->ap[i]; } } /* (a little too many for the width, a tablet upright: a little smaller so all fit; far too many, a phone: they scroll as ever) */
   static Scroll cxS[3]; static int lastSel[3] = { -2, -2, -2 }, cxGo[3]; static float cxTo[3]; Scroll *S = &cxS[slot]; float vw = beside ? cx_avail() : SB_W - 36, over = tot - 10 - vw; S->max = over > 0 ? over : 0;
   { int se = -1; float sx = 18, want = 0; for (int i = 0; i < C->n; i++) { float w = (text_width(C->l[i], fpx, 700, 0) + 56 * cs) * C->ap[i]; if (C->on[i]) { se = i; want = beside ? sx - 18 + w / 2 - vw / 2 : sx + w / 2 - SB_W / 2; } sx += w + 10 * C->ap[i]; }

@@ -46,6 +46,7 @@ void  ctx_slide(HitFn set, int n);   /* the first n chips: a held finger sliding
 void  ph_scrub(float x, float y, float w, float h, int n, const float *cx, const float *cw, HitFn set); /* a row of choices: held and slid, the one under the finger is picked */
 void  ctx_scrolled(float pos);       /* the page's scroll: the row slides away going down, comes back going up */
 void  ctx_pinned(void);
+void  ctx_top(void);                 /* this page's row at the top of the screen (under the status bar), not over the bar */
 float ctx_room(void);
 void phone_register(void);           /* the phone's screens into the app */
 void phone_keyboard(int on);         /* the system keyboard */
