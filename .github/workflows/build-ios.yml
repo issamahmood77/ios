@@ -9,12 +9,16 @@ permissions:
   contents: write
 
 concurrency:
-  group: build-ios
+  group: build-ios-${{ github.sha }}
   cancel-in-progress: true
 
 jobs:
   ipa:
-    runs-on: macos-13
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-14, macos-15, macos-26]
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 120
     env:
       ORIGIN_BUILD: ${{ github.workspace }}/../origin-build
@@ -45,7 +49,7 @@ jobs:
           path: |
             ${{ env.ORIGIN_BUILD }}/ios/deps
             ${{ env.ORIGIN_BUILD }}/ios/vlckit
-          key: deps-v1-${{ hashFiles('tools/ios/build-deps.sh', 'tools/ios/sdl-scenes.patch', 'tools/dts/**', 'tools/dovi/**', 'tools/gopeed/**') }}
+          key: deps-v1-${{ matrix.runner }}-${{ hashFiles('tools/ios/build-deps.sh', 'tools/ios/sdl-scenes.patch', 'tools/dts/**', 'tools/dovi/**', 'tools/gopeed/**') }}
 
       - name: Fetch sources
         run: |
@@ -105,7 +109,7 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: StremioOrigin-ipa
+          name: StremioOrigin-ipa-${{ matrix.runner }}
           path: dist/*.ipa
 
       - name: Publish to Releases
@@ -113,4 +117,5 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           TAG="build-${GITHUB_RUN_NUMBER}"
+          gh release view "$TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 && { echo "another runner already published this build"; exit 0; }
           gh release create "$TAG" dist/*.ipa -R "$GITHUB_REPOSITORY" --title "Stremio Origin (build ${GITHUB_RUN_NUMBER})" --notes "Unsigned IPA built from $(git rev-parse --short HEAD). Install with Sideloadly / AltStore." --prerelease
