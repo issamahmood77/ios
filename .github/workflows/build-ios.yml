@@ -46,7 +46,7 @@ jobs:
             ~/origin-build/ios/vlckit
           key: deps-v2-${{ matrix.runner }}-${{ hashFiles('tools/ios/build-deps.sh', 'tools/ios/sdl-scenes.patch', 'tools/dts/**', 'tools/dovi/**', 'tools/gopeed/**') }}
 
-      - name: Xcode 16.4 (the iOS 18 SDK, as the official build's older one: a newer SDK closes the app at launch)
+      - name: "Use Xcode 16.4 (iOS 18 SDK)"
         run: sudo xcode-select -s /Applications/Xcode_16.4.app || ls /Applications | grep Xcode
 
       - name: Build
